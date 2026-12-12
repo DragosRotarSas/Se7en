@@ -2,6 +2,7 @@
 import { StaffMenu } from "./StaffMenu";
 import { AccountButton } from "./Account";
 import { SessionProvider } from "./Session";
+import { FeedbackPrompt } from "./Feedback";
 import { NextIntlClientProvider, useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -240,6 +241,7 @@ export function Site({ children }: { children: ReactNode }) {
             <Navbar />
             <main className="app-main">{children}</main>
             <Footer ro={locale === "ro"} />
+            <FeedbackPrompt />
           </div>
         )}
       </SessionProvider>

@@ -7,6 +7,7 @@ import { branches, DateTile, EventPoints } from "../components/EventParts";
 import { CoverGallery } from "./CoverGallery";
 import type { EventInfo } from "../events";
 import Registration from "./registration";
+import { FeedbackCard } from "../components/Feedback";
 import { AddToCalendar } from "./add-to-calendar";
 import {
   useCoverTransition,
@@ -134,6 +135,8 @@ export default function Event({ event: e }: { event: EventInfo }) {
         </div>
         <aside className="detail-sidebar">
           {/* Past events: no spots, registration, status or ticket. */}
+          {/* From 30 min before the end, people who checked in can rate the event. */}
+          <FeedbackCard eventId={e.id} />
           {!past && <Registration event={e} />}
           <div className="map-card">
             <div className="map-card-head">

@@ -32,12 +32,21 @@ export default function Registration({ event: e }: { event: EventInfo }) {
   useEffect(() => {
     if (!user) return;
     let active = true;
+    let timer: number | undefined;
+    // Same as the account: a failed load tries again by itself instead of staying empty.
+    const retry = (code: string) => {
+      setError(code);
+      timer = window.setTimeout(() => setReload(n => n + 1), 2000);
+    };
     api(path).then(result => {
       if (!active || ticketOpen.current || inFlight.current) return;
-      if (result?.error) setError(result.error);
+      if (result?.error) {
+        if (["connectionError", "unavailable", "requestFailed"].includes(result.error)) retry(result.error);
+        else setError(result.error);
+      }
       else { setPass(result); setError(""); }
-    }).catch(() => { if (active) setError("connectionError"); });
-    return () => { active = false; };
+    }).catch(() => { if (active) retry("connectionError"); });
+    return () => { active = false; window.clearTimeout(timer); };
   }, [path, user, reload]);
 
   const t = useTranslations();

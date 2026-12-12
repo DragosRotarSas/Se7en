@@ -23,7 +23,6 @@ export async function api(path: string, method = "GET", data?: object, signal?: 
     method, headers, signal, credentials: "omit", cache: "no-store",
     body: data ? JSON.stringify(data) : undefined,
   });
-  if (response.ok && response.headers.get("content-type")?.startsWith("text/csv")) return response.blob();
   const result = await response.json();
   if (!response.ok && typeof result?.error !== "string") return { error: "requestFailed" };
   if (result?.error === "sessionExpired" && token === localStorage.getItem(storageKey)) {
@@ -51,16 +50,35 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let revision = 0;
+    let attempt = 0;
+    let timer: number | undefined;
     function refresh() {
+      window.clearTimeout(timer);
       const current = ++revision;
-      if (!localStorage.getItem(storageKey)) return setUser(null);
+      if (!localStorage.getItem(storageKey)) {
+        attempt = 0;
+        setError("");
+        return setUser(null);
+      }
       api("account").then(result => {
         if (current !== revision) return;
-        setError(result.error || "");
-        if (!result.error) setUser(result);
+        if (result.error) return retry(current, result.error);
+        attempt = 0;
+        setError("");
+        setUser(result);
       }).catch(() => {
-        if (current === revision) setError("connectionError");
+        if (current === revision) retry(current, "connectionError");
       });
+    }
+    // If the first load fails (the server is still starting, a dev reload cut the request,
+    // a database hiccup), the account used to stay "loading" until the window was focused
+    // again. Try again by itself instead: quickly at first, then up to every 8 s.
+    function retry(current: number, code: string) {
+      attempt++;
+      if (attempt >= 3) setError(code);
+      timer = window.setTimeout(() => {
+        if (current === revision) refresh();
+      }, Math.min(500 * 2 ** (attempt - 1), 8000));
     }
     function sync(event: StorageEvent) {
       if (!event.key || event.key === storageKey) window.location.reload();
@@ -69,11 +87,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     window.addEventListener("rospin-refresh", refresh);
     window.addEventListener("storage", sync);
     window.addEventListener("focus", refresh);
+    window.addEventListener("online", refresh);
     return () => {
       revision++;
+      window.clearTimeout(timer);
       window.removeEventListener("rospin-refresh", refresh);
       window.removeEventListener("storage", sync);
       window.removeEventListener("focus", refresh);
+      window.removeEventListener("online", refresh);
     };
   }, []);
 

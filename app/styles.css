@@ -1797,3 +1797,42 @@ html:has(.orbit-ticket[open]) {
 .scan-window button { position: absolute; }
 .scan-screen[data-result="scanDuplicate"] h2 { color: var(--rospin-yellow); }
 .scan-screen[data-result="staffDenied"] h2 { color: #ff626b; }
+
+/* Event feedback: stars, comment, and the popup's short note. */
+.feedback-note {
+  margin: 4px 0 0;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+.feedback-stars {
+  display: flex;
+  gap: 4px;
+}
+.feedback-star {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.12s, transform 0.12s;
+}
+.feedback-star--on {
+  color: var(--rospin-yellow);
+}
+.feedback-star:active {
+  transform: scale(0.9);
+}
+.feedback-comment {
+  resize: vertical;
+  min-height: 76px;
+  font-family: inherit;
+}
+textarea:focus-visible {
+  outline: 2px solid var(--rospin-cyan);
+  outline-offset: 2px;
+}
