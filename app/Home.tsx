@@ -88,7 +88,7 @@ export default function Home({ events }: { events: CardEvent[] }) {
           {matches.length ? (
             <EventGrid events={matches} />
           ) : (
-            <div className="detail-section-card">
+            <div className="detail-section-card events-empty">
               <h2 className="detail-section-title">
                 {events.length ? t("noMatches") : t("empty")}
               </h2>

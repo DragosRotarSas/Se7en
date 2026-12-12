@@ -1509,6 +1509,48 @@ dialog::backdrop {
   }
 }
 
+/* The link columns go to a single column on phones (2 columns only on wider screens). */
+@media (max-width: 600px) {
+  .site-top {
+    grid-template-columns: 1fr;
+  }
+}
+/* Once the footer stops being one row (tablets and phones), everything is centred:
+   logo, tagline and social icons stacked, columns, and the bottom line. */
+@media (max-width: 1199px) {
+  .site-brand,
+  .site-footer .site-column,
+  .site-bottom {
+    text-align: center;
+  }
+  .site-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+  .site-brand p {
+    margin: 1em 0 1.4em;
+    max-width: none;
+    width: 100%;
+  }
+  .site-social {
+    justify-content: center;
+  }
+  .site-column {
+    align-items: center;
+  }
+  .site-footer .site-column button,
+  .site-footer .site-column button:hover {
+    text-align: center;
+  }
+  .site-bottom {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
 /* Page changes leave the shared navigation in place. */
 .detail-cover-stage {
   transform-origin: top left;
@@ -1835,4 +1877,9 @@ html:has(.orbit-ticket[open]) {
 textarea:focus-visible {
   outline: 2px solid var(--rospin-cyan);
   outline-offset: 2px;
+}
+
+/* "No results": a compact card, as wide as the search box, not the whole page. */
+.events-empty {
+  max-width: 480px;
 }
