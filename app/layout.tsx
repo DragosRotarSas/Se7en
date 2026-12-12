@@ -8,20 +8,12 @@ const montserrat = Montserrat({
   display: "swap",
 });
 
-export const metadata = {
-  title: "ROSPIN",
-};
+export const metadata = { title: "ROSPIN" };
 
-export default function RootLayout({
-  children,
-}: {
-  children: ReactNode;
-}) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body className={montserrat.className}>
-        {children}
-      </body>
+      <body className={montserrat.className}>{children}</body>
     </html>
   );
 }

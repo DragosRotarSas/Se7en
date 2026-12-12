@@ -1,0 +1,53 @@
+.page {
+  width: min(1080px, 90vw);
+  margin: auto;
+  padding: 3rem 0;
+  color: #141831;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.page header { margin-bottom: 2rem; color: #646982; }
+.page strong { letter-spacing: .13em; color: #141831; margin-right: .6rem; }
+.grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 5%; align-items: start; }
+.cover { display: block; width: 100%; aspect-ratio: 2/1; object-fit: cover; border-radius: 18px; }
+.page h1 { font-size: clamp(2rem,4vw,3rem); margin: .6em 0 .4em; letter-spacing: -.04em; }
+.page h2 { font-size: 1.45rem; margin: 0; letter-spacing: -.035em; }
+.page time { font-weight: 650; color: #4836bf; }
+.page p { color: #55596e; }
+.page aside {
+  padding: clamp(1.25rem,3vw,2rem);
+  background: white;
+  border: 1px solid #dedfe9;
+  border-radius: 18px;
+}
+.page label { display: block; margin-top: 1rem; font-size: .9rem; font-weight: 600; }
+.page input, .page button, .page a {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: .8rem 1rem;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 1rem;
+}
+.page input { margin-top: .35rem; border: 1px solid #b9bbcc; background: white; color: #141831; font-weight: 400; }
+.page button, .page a {
+  margin-top: 1.5rem;
+  background: #4836bf;
+  color: white;
+  text-align: center;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+.page button:hover, .page a:hover { background: #332290; }
+.page p[role="alert"] { color: #ac1739; }
+.qr { display: block; width: min(100%, 240px); margin: auto; }
+@media (max-width: 760px) {
+  .grid { grid-template-columns: 1fr; gap: 1rem; }
+  .page { padding: 1.5rem 0; }
+}
+.page details { margin-top: 1.3rem; }
+.page summary { cursor: pointer; color: #4836bf; }
+.page button.secondary { background: white; color: #4836bf; border: 1px solid #dedfe9; margin-top: .75rem; }
