@@ -89,16 +89,6 @@ export default function Registration({ event: e }: { event: EventInfo }) {
               : t("registrationClosed")}
         </h2>
       </div>
-      {typeof e.points === "number" && (
-        <div className="points-highlight-row">
-          <span className="points-highlight-label">
-            {t("attendancePoints")}
-          </span>
-          <span className="points-highlight-value">
-            +{e.points} {t("pointsShort")}
-          </span>
-        </div>
-      )}
       <Capacity event={e} waiting={e.waiting} />
       {active ? (
         <>

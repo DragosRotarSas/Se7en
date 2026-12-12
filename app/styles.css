@@ -874,6 +874,13 @@ dialog::backdrop {
   font-size: 0.82rem;
   color: var(--text-secondary);
 }
+/* Attendance points sit at the right end of the date row. */
+.info-row-points {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 0.8rem;
+  padding: 5px 11px;
+}
 .register-card {
   border-radius: var(--radius-lg);
   background: var(--bg-elevated);

@@ -98,6 +98,14 @@ export default function Event({ event: e }: { event: EventInfo }) {
                   · {t("bucharestTime")}
                 </span>
               </time>
+              {typeof e.points === "number" && (
+                <span
+                  className="pill pill--points info-row-points"
+                  title={t("attendancePoints")}
+                >
+                  +{e.points} {t("pointsShort")}
+                </span>
+              )}
             </div>
             <a className="info-row" href={map} target="_blank" rel="noreferrer">
               <span className="info-icon-box">
