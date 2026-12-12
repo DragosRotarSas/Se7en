@@ -28,3 +28,7 @@ WITH staff AS (
   ON CONFLICT (email) DO NOTHING RETURNING id
 )
 INSERT INTO "UserRole" ("userId",role,branch) SELECT id,'STAFF_EVENIMENT','BUCURESTI' FROM staff;
+
+-- Demo gallery: the first demo event gets the other two photos.
+UPDATE "Event" SET images = ARRAY['/images/photo2.jpg','/images/photo3.jpg']
+WHERE thumbnail = '/images/photo1.jpg' AND images = '{}';

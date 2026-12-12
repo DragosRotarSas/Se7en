@@ -13,6 +13,13 @@ function ContactFields({ includeName = true, busy, onEmailEdit }: {
   const t = useTranslations();
   return (
     <>
+      {/* The email stays first; the name appears under it when creating an account. */}
+      <label className="form-field">
+        <span className="form-label">{t("email")}</span>
+        <input className="form-input" name="email" type="email" autoComplete="email" readOnly={busy}
+          placeholder={t("emailPlaceholder")} required maxLength={254}
+          onChange={(event) => onEmailEdit(event.target.value)} />
+      </label>
       {includeName && (
         <label className="form-field">
           <span className="form-label">{t("fullName")}</span>
@@ -20,12 +27,6 @@ function ContactFields({ includeName = true, busy, onEmailEdit }: {
             required maxLength={120} placeholder={t("namePlaceholder")} />
         </label>
       )}
-      <label className="form-field">
-        <span className="form-label">{t("email")}</span>
-        <input className="form-input" name="email" type="email" autoComplete="email" readOnly={busy}
-          placeholder={t("emailPlaceholder")} required maxLength={254}
-          onChange={(event) => onEmailEdit(event.target.value)} />
-      </label>
     </>
   );
 }
@@ -100,10 +101,8 @@ export function AccessForm<T>({ path = "account", onSuccess, submitLabel, waitli
 
   return (
     <form className="register-form" onSubmit={submit} aria-busy={busy}>
-      {submitLabel && (
-        <p className="status-box-desc">
-          {t(first ? "instructions" : creating ? "eventSignup" : "eventLogin")}
-        </p>
+      {submitLabel && first && (
+        <p className="status-box-desc">{t("instructions")}</p>
       )}
       {/* Editing the email after continuing goes back to the first step. */}
       <ContactFields includeName={creating} busy={busy} onEmailEdit={(value) => {

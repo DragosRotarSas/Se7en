@@ -1,9 +1,9 @@
 "use client";
 import { rememberCover } from "./coverTransition";
 import Link from "next/link";
-import { useLocale } from "next-intl";
-import { CalendarDays, MapPin } from "lucide-react";
-import { Cover, DateTile, Capacity, EventPoints } from "./EventParts";
+import { useLocale, useTranslations } from "next-intl";
+import { CalendarDays, MapPin, Users } from "lucide-react";
+import { Cover, DateTile, EventPoints } from "./EventParts";
 import type { CardEvent } from "../events";
 
 export function EventGrid({ events }: { events: CardEvent[] }) {
@@ -16,7 +16,9 @@ export function EventGrid({ events }: { events: CardEvent[] }) {
 }
 
 function EventCard({ event: e, ro }: { event: CardEvent; ro: boolean }) {
+  const t = useTranslations();
   const date = new Date(e.startsAt);
+  const free = Math.max(0, e.capacity - e.taken);
   const format = (opts: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(ro ? "ro-RO" : "en-GB", {
       ...opts,
@@ -48,12 +50,20 @@ function EventCard({ event: e, ro }: { event: CardEvent; ro: boolean }) {
               <div className="event-card-meta-row">
                 <MapPin size={14} aria-hidden />
                 <span>{e.venue}</span>
+              </div>
+              {/* Spots under the date and place; points at the end of this last line. */}
+              <div className="event-card-meta-row">
+                <Users size={14} aria-hidden />
+                <span>
+                  {e.open
+                    ? t("spotsLeft", { count: free, total: e.capacity })
+                    : t("spotsTaken", { count: e.taken, total: e.capacity })}
+                </span>
                 <EventPoints points={e.points} />
               </div>
             </div>
           </div>
         </div>
-        <Capacity event={e} />
       </div>
     </Link>
   );

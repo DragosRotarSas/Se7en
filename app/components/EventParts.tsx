@@ -79,11 +79,13 @@ export function Capacity({
   const free = Math.max(0, e.capacity - e.taken);
   return (
     <div className="capacity-block">
+      {/* One line: spots left while registration is open, spots taken after. */}
       <div className="capacity-row">
         <span>
-          {e.taken} / {e.capacity} {t("bookedSuffix")}
+          {e.open
+            ? t("spotsLeft", { count: free, total: e.capacity })
+            : t("spotsTaken", { count: e.taken, total: e.capacity })}
         </span>
-        {e.open && <span>{t("availability", { count: free })}</span>}
       </div>
 
     </div>

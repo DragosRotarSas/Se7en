@@ -115,15 +115,7 @@ img {
   max-width: 145px;
 }
 
-.navbar-search {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 260px;
-  max-width: 100%;
-}
-
-.navbar-search-icon {
+.search-icon {
   position: absolute;
   left: 12px;
   color: var(--text-muted);
@@ -131,25 +123,25 @@ img {
   display: inline-flex;
 }
 
-.navbar-search-input {
+.search-input {
   width: 100%;
-  height: 36px;
+  height: 42px;
   padding: 0 32px 0 36px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-subtle);
   background: var(--bg-elevated);
   color: var(--text-primary);
-  font-size: 0.86rem;
+  font-size: 0.9rem;
   transition:
     border-color 0.18s,
     background 0.18s;
 }
 
-.navbar-search-input::placeholder {
+.search-input::placeholder {
   color: var(--text-muted);
 }
 
-.navbar-search-input:focus {
+.search-input:focus {
   border-color: var(--border-strong);
   background: var(--bg-surface);
   outline: none;
@@ -211,11 +203,6 @@ img {
   background: var(--bg-surface);
 }
 
-@media (max-width: 960px) {
-  .navbar-search {
-    display: none;
-  }
-}
 
 @media (max-width: 600px) {
   .navbar-logo img {
@@ -422,13 +409,13 @@ dialog::backdrop {
     max-width: 105px;
   }
   .navbar-actions {
-    gap: 2px;
+    gap: 8px;
   }
   .navbar-logo {
     font-size: 1rem;
   }
   .navbar-inner {
-    gap: 4px;
+    gap: 12px;
   }
 }
 /* Event cards and filters */
@@ -445,16 +432,13 @@ dialog::backdrop {
   letter-spacing: -0.03em;
   color: var(--text-primary);
 }
-.mobile-search-wrap {
-  display: none;
+/* Search under the page title: full width on phones, capped on desktop. */
+.page-search {
   position: relative;
-}
-@media (max-width: 960px) {
-  .mobile-search-wrap {
-    display: flex;
-    align-items: center;
-    width: 100%;
-  }
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 480px;
 }
 .branch-chips {
   display: flex;
@@ -612,6 +596,10 @@ dialog::backdrop {
 .event-card .capacity-block {
   margin-top: auto;
 }
+/* Points on the cards, slightly larger than other pills. */
+.event-card .pill--points {
+  font-size: 0.8rem;
+}
 .branch-chip--active:hover {
   color: var(--bg-base);
   background: var(--text-primary);
@@ -620,7 +608,7 @@ dialog::backdrop {
   flex-shrink: 0;
 }
 @media (max-width: 640px) {
-  .navbar-search-input {
+  .search-input {
     font-size: 16px;
   }
   .branch-chip {
@@ -737,6 +725,93 @@ dialog::backdrop {
   border: 1px solid var(--border-subtle);
   aspect-ratio: 16 / 10;
   background: #0d0e12;
+}
+/* Event photos: one visible at a time, arrows and dots when there are several. */
+.cover-gallery {
+  position: absolute;
+  inset: 0;
+}
+.cover-gallery--many {
+  touch-action: pan-y;
+}
+.cover-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.cover-slide.is-active {
+  opacity: 1;
+}
+.cover-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 38px;
+  height: 38px;
+  margin-top: -19px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(10, 11, 13, 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: background 0.16s;
+}
+.cover-arrow:hover {
+  background: rgba(10, 11, 13, 0.8);
+}
+.cover-arrow--prev {
+  left: 12px;
+}
+.cover-arrow--next {
+  right: 12px;
+}
+.cover-dots {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  z-index: 2;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(10, 11, 13, 0.45);
+}
+.cover-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+}
+.cover-dot.is-active {
+  background: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cover-slide {
+    transition: none;
+  }
+}
+/* After navigating to an event, the arrows and dots fade in over the photo
+   once it has settled. A fresh page load shows them straight away. */
+@keyframes gallery-controls-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-enter .cover-arrow,
+  .page-enter .cover-dots {
+    animation: gallery-controls-in 320ms ease-out 420ms backwards;
+  }
 }
 .detail-cover-badges {
   position: absolute;
@@ -1409,7 +1484,7 @@ dialog::backdrop {
 .account-trigger {
   color: var(--text-primary);
   background: var(--bg-surface);
-  border-color: var(--border-strong);
+  border-color: var(--border-subtle);
 }
 .account-panel {
   padding: clamp(16px, 5vw, 28px);
@@ -1427,7 +1502,7 @@ dialog::backdrop {
 .account-panel .nav-link {
   justify-content: center;
 }
-@media (max-width: 380px) {
+@media (max-width: 360px) {
   .account-trigger {
     padding-inline: 6px;
     font-size: .78rem;
@@ -1435,8 +1510,14 @@ dialog::backdrop {
 }
 
 /* Staff controls and event check-in */
+/* Navbar buttons share one look: a subtle border, stronger on hover. */
 .staff-trigger {
   color: var(--text-primary);
+  border-color: var(--border-subtle);
+}
+.staff-trigger:hover,
+.account-trigger:hover:not(:disabled) {
+  border-color: var(--border-strong);
 }
 .staff-action.btn {
   display: grid;
@@ -1452,13 +1533,17 @@ dialog::backdrop {
   color: var(--text-secondary);
   font-weight: 500;
 }
-@media (max-width: 480px) {
-  .staff-trigger {
-    font-size: .76rem;
-    padding-inline: 5px;
-  }
-  .staff-trigger svg {
+/* On phones the staff button shows only its icon, like the account button.
+   Its full name stays as the accessible label. */
+@media (max-width: 500px) {
+  .staff-trigger-label {
     display: none;
+  }
+  .staff-trigger {
+    padding-inline: 9px;
+  }
+  .navbar-actions {
+    gap: 6px;
   }
 }
 @media (max-width: 355px) {

@@ -19,6 +19,8 @@ export type EventInfo = CardEvent & {
   description: string;
   /** Length in hours, e.g. 1.5. */
   duration: number;
+  /** Extra photos shown after the thumbnail on the event page. */
+  images: string[];
   waiting: number;
   agenda: string[];
   organizer: string | null;
@@ -51,7 +53,7 @@ export async function getEvent(id: string): Promise<EventInfo | null> {
     rows: [row],
   } = await database().query<DatabaseRow<EventInfo>>(
     `
- SELECT ${columns},e.description,e.duration::float8 AS duration,
+ SELECT ${columns},e.description,e.duration::float8 AS duration,e.images,
         to_jsonb(e)->>'organizer' AS organizer,
         to_jsonb(e)->'agenda' AS agenda,
         (SELECT count(*)::int FROM "Registration" WHERE "eventId"=e.id AND status='WAITLISTED') AS waiting

@@ -3,7 +3,8 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ExternalLink, MapPin, Share2 } from "lucide-react";
 import { useLanguage } from "../components/Site";
-import { branches, Cover, DateTile, EventPoints } from "../components/EventParts";
+import { branches, DateTile, EventPoints } from "../components/EventParts";
+import { CoverGallery } from "./CoverGallery";
 import type { EventInfo } from "../events";
 import Registration from "./registration";
 import { AddToCalendar } from "./add-to-calendar";
@@ -18,6 +19,10 @@ export default function Event({ event: e }: { event: EventInfo }) {
   const { ro } = useLanguage();
 
   const [copied, setCopied] = useState(false);
+  // The cover photo first, then the event's other photos, without repeats.
+  const photos = [e.thumbnail, ...e.images].filter(
+    (src, i, all) => src && all.indexOf(src) === i,
+  );
 
   const t = useTranslations();
   const date = new Date(e.startsAt);
@@ -57,7 +62,7 @@ export default function Event({ event: e }: { event: EventInfo }) {
               ref={cover}
               className={"detail-cover-stage" + (flying ? " cover-flying" : "")}
             >
-              <Cover src={e.thumbnail} />
+              <CoverGallery photos={photos} />
             </div>
             {/* Date and place, together under the cover. */}
             <article className="detail-section-card event-info-card">

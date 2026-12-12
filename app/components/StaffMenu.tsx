@@ -35,9 +35,10 @@ export function StaffMenu() {
 
   return (
     <>
-      <button className="nav-link staff-trigger" aria-haspopup="dialog"
+      <button className="nav-link staff-trigger" aria-haspopup="dialog" aria-label={title}
         onClick={() => setOpen(true)}>
-        <ShieldCheck size={17} aria-hidden /> {title}
+        <ShieldCheck size={17} aria-hidden />
+        <span className="staff-trigger-label">{title}</span>
       </button>
       {open && (
         <PanelDialog title={title} onClose={() => setOpen(false)}>

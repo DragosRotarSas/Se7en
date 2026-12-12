@@ -54,7 +54,7 @@ export function updateFilter(name: "q" | "branch", value: string) {
   history.replaceState(null, "", url);
 }
 
-export function SearchBox({ mobile = false }: { mobile?: boolean }) {
+export function SearchBox() {
   const params = useSearchParams();
   const { ro } = useLanguage();
   const onIndex = usePathname() === "/";
@@ -73,13 +73,13 @@ export function SearchBox({ mobile = false }: { mobile?: boolean }) {
   return (
     <form
       role="search"
-      className={mobile ? "mobile-search-wrap" : "navbar-search"}
+      className="page-search"
       onSubmit={search}
     >
-      <Search size={16} aria-hidden className="navbar-search-icon" />
+      <Search size={17} aria-hidden className="search-icon" />
       <input
         type="search"
-        className="navbar-search-input"
+        className="search-input"
         aria-label={t("searchEvents")}
         placeholder={t("searchEvents")}
         value={onIndex ? q : draft}
@@ -101,7 +101,6 @@ function Navbar() {
       <div className="navbar-inner">
         <div className="navbar-left">
           <Logo ro={ro} />
-          <SearchBox />
         </div>
         <nav className="navbar-actions">
           <button

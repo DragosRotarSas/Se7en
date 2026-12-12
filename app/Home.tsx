@@ -37,7 +37,7 @@ export default function Home({ events }: { events: CardEvent[] }) {
     <div className={"scrolling-div" + (entering ? " page-enter" : "")}>
       <div className="events-hero-inner">
         <h1 className="events-title">{t("eventsTitle")}</h1>
-        <SearchBox mobile />
+        <SearchBox />
       </div>
       <div className="container">
         <div className="branch-chips">

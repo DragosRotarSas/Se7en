@@ -71,3 +71,6 @@ FOR EACH ROW WHEN (NEW.capacity>OLD.capacity) EXECUTE FUNCTION release_event_sea
 
 -- How long the event lasts, in hours (shown on the event page and used for calendar entries).
 ALTER TABLE "Event" ADD COLUMN IF NOT EXISTS duration numeric(4,1) NOT NULL DEFAULT 1 CHECK (duration > 0);
+
+-- Extra photos for the event page gallery, shown after the thumbnail.
+ALTER TABLE "Event" ADD COLUMN IF NOT EXISTS images text[] NOT NULL DEFAULT '{}';
