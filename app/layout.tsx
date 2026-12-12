@@ -1,8 +1,27 @@
 import type { ReactNode } from "react";
+import { Montserrat } from "next/font/google";
 import "./globals.css";
 
-export const metadata = { title: "Next.js Starter" };
+const montserrat = Montserrat({
+  subsets: ["latin", "latin-ext"],
+  style: ["normal", "italic"],
+  display: "swap",
+});
 
-export default function RootLayout({ children }: { children: ReactNode }) {
-  return <html lang="en"><body>{children}</body></html>;
+export const metadata = {
+  title: "ROSPIN",
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  return (
+    <html lang="en">
+      <body className={montserrat.className}>
+        {children}
+      </body>
+    </html>
+  );
 }
