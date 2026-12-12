@@ -427,7 +427,7 @@ dialog::backdrop {
 .events-title {
   margin: 0 0 10px;
   font-size: clamp(1.75rem, 3.6vw, 2.55rem);
-  font-weight: 700;
+  font-weight: 900;
   line-height: 1.15;
   letter-spacing: -0.03em;
   color: var(--text-primary);
@@ -614,7 +614,7 @@ dialog::backdrop {
 .event-card-title {
   margin: 0 63px 6px 0;
   font-size: 0.98rem;
-  font-weight: 700;
+  font-weight: 900;
   line-height: 1.35;
   color: var(--text-primary);
   display: -webkit-box;
@@ -915,7 +915,7 @@ dialog::backdrop {
 .detail-title {
   margin: 0;
   font-size: clamp(1.35rem, 2.4vw, 1.8rem);
-  font-weight: 700;
+  font-weight: 900;
   line-height: 1.22;
   letter-spacing: -0.025em;
   padding-bottom: 10px;
@@ -1748,6 +1748,11 @@ html:has(.orbit-ticket[open]) {
   justify-items: center;
   padding-block: clamp(24px, 5dvh, 44px) clamp(22px, 4dvh, 34px);
 }
+
+#orbit-title {
+  font-weight:900;font-size:25px
+}
+
 .orbit-screen h2 {
   margin: 0;
   font-size: clamp(19px, 4.8vw, 23px);
@@ -1882,4 +1887,14 @@ textarea:focus-visible {
 /* "No results": a compact card, as wide as the search box, not the whole page. */
 .events-empty {
   max-width: 480px;
+}
+
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select,
+  .form-input,
+  .search-input {
+    font-size: 16px !important;
+  }
 }
