@@ -1,41 +1,37 @@
 "use client";
 import { Capacity } from "../components/EventParts";
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { AccessForm } from "../components/AccessForm";
+import { api, ErrorMessage, useAccount } from "../components/Session";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { EventInfo } from "../events";
 import { QrCode, X } from "lucide-react";
 
-// Map the existing API responses to stable message keys without changing its contract.
-const errorKeys = new Map<string, string>([
-  ["Registration has closed.", "registrationClosedError"],
-  ["Enter a name and a valid email address.", "invalidContact"],
-  ["This email already has a place or a waitlist entry.", "duplicate"],
-  ["Reservation not found.", "notFound"],
-  ["Cancellation is closed.", "cannotCancel"],
-  ["Already checked in.", "checkedIn"],
-  ["Event not found.", "notFound"],
-  ["Event service unavailable.", "unavailable"],
-  ["Configure the local event keys.", "missingKeys"],
-  ["Invalid request.", "invalidRequest"],
-]);
-export type Pass = {
+type Pass = {
   status: "REGISTERED" | "WAITLISTED" | "CANCELLED";
   qr: string | null;
 };
-export default function Registration({
-  event: e,
-  initialPass,
-}: {
-  event: EventInfo;
-  initialPass: Pass | null;
-}) {
+export default function Registration({ event: e }: { event: EventInfo }) {
   const router = useRouter();
-  const [pass, setPass] = useState(initialPass);
+  const user = useAccount();
+  const path = "events/" + e.id + "/registrations";
+  const [pass, setPass] = useState<Pass | null>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const preview = useRef<HTMLDialogElement>(null);
   const inFlight = useRef(false);
+
+  useEffect(() => {
+    if (!user || pass !== undefined) return;
+    let active = true;
+    api(path).then(result => {
+      if (!active) return;
+      if (result?.error) setError(result.error);
+      else setPass(result);
+    }).catch(() => { if (active) setError("connectionError"); });
+    return () => { active = false; };
+  }, [path, user, pass]);
 
   const t = useTranslations();
   const full = e.taken >= e.capacity;
@@ -44,32 +40,35 @@ export default function Registration({
 
   const ticket = t("viewQrTicket");
 
-  async function send(method: "POST" | "PATCH" | "DELETE", data: object = {}) {
+  function showPass({ status, qr }: Pass) {
+    setPass({ status, qr });
+    setError("");
+    router.refresh();
+  }
+
+  async function send(method: "POST" | "PATCH" | "DELETE") {
     if (inFlight.current) return;
     inFlight.current = true;
     setBusy(true);
     setError("");
 
     try {
-      const response = await fetch("/api/events/" + e.id + "/registrations", {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-      const result = await response.json();
-      if (!response.ok) {
-        setError(errorKeys.get(result.error) ?? "requestFailed");
-        if (response.status === 409) router.refresh();
+      const result = await api(path, method, {});
+      if (result.error) {
+        setError(result.error);
+        if (result.error === "duplicate") setPass(undefined);
         return;
       }
-      setPass({ status: result.status, qr: result.qr });
-      router.refresh();
+      showPass(result);
     } catch {
       setError("connectionError");
     } finally {
       inFlight.current = false;
       setBusy(false);
     }
+  }
+  if (user === undefined || (user && pass === undefined)) {
+    return <div className="register-card" aria-busy={!error}><ErrorMessage code={error} /></div>;
   }
   return (
     <div className="register-card" aria-busy={busy}>
@@ -81,7 +80,6 @@ export default function Registration({
               ? t("registration")
               : t("registrationClosed")}
         </h2>
-        {!active && e.open && <p>{t("instructions")}</p>}
       </div>
       {typeof e.points === "number" && (
         <div className="points-highlight-row">
@@ -169,53 +167,24 @@ export default function Registration({
           {pass?.status === "CANCELLED" && (
             <div role="status">{t("reservationCancelled")}</div>
           )}
-          {e.open && (
-            <form
-              className="register-form"
-              onSubmit={(ev) => {
-                ev.preventDefault();
-                void send(
-                  "POST",
-                  Object.fromEntries(new FormData(ev.currentTarget)),
-                );
-              }}
-            >
-              <label className="form-field">
-                <span className="form-label">{t("fullName")}</span>
-                <input
-                  className="form-input"
-                  autoComplete="name"
-                  name="name"
-                  required
-                  maxLength={120}
-                  placeholder={t("namePlaceholder")}
-                />
-              </label>
-              <label className="form-field">
-                <span className="form-label">{t("email")}</span>
-                <input
-                  className="form-input"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder={t("emailPlaceholder")}
-                  required
-                  maxLength={254}
-                />
-              </label>
+          {e.open && (user ? (
+            <div className="register-form">
+              <p className="status-box-desc">{user.name} · {user.email}</p>
               <button
-                className={
-                  "btn btn--full " + (full ? "btn--waitlist" : "btn--primary")
-                }
+                className={"btn btn--full " + (full ? "btn--waitlist" : "btn--primary")}
                 disabled={busy}
+                onClick={() => send("POST")}
               >
-                {busy ? "…" : full ? t("joinWaitlist") : t("register")}
+                {full ? t("joinWaitlist") : t("register")}
               </button>
-            </form>
-          )}
+            </div>
+          ) : (
+            <AccessForm path={path} onSuccess={showPass} waitlist={full}
+              submitLabel={full ? t("joinWaitlist") : t("register")} />
+          ))}
         </>
       )}
-      {error && <div role="alert">{t(error)}</div>}
+      <ErrorMessage code={error} />
     </div>
   );
 }

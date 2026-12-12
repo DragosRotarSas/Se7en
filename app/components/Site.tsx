@@ -1,8 +1,10 @@
 "use client";
+import { AccountButton } from "./Account";
+import { SessionProvider } from "./Session";
 import { NextIntlClientProvider, useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Search } from "lucide-react";
 import en from "../../messages/en.json";
 import ro from "../../messages/ro.json";
@@ -108,6 +110,7 @@ function Navbar() {
           >
             {t("switchCode")}
           </button>
+          <AccountButton />
         </nav>
       </div>
     </header>
@@ -124,7 +127,6 @@ const profiles = [
 
 function Footer({ ro }: { ro: boolean }) {
   const t = useTranslations();
-  const cookies = useRef<HTMLDialogElement>(null);
   return (
     <footer className="site-footer">
       <div className="site-wrap">
@@ -191,9 +193,6 @@ function Footer({ ro }: { ro: boolean }) {
               {t("annualReport")}
             </a>
             <a href="https://anpc.ro/">ANPC</a>
-            <button type="button" onClick={() => cookies.current?.showModal()}>
-              {t("cookieSettings")}
-            </button>
           </div>
           <div className="site-column">
             <h3>{t("donate")}</h3>
@@ -213,18 +212,6 @@ function Footer({ ro }: { ro: boolean }) {
           <span>CIF: 45667935 • RO45RNCB0074172256040001</span>
         </div>
       </div>
-      <dialog ref={cookies} aria-labelledby="cookie-title">
-        <div className="site-notice">
-          <strong id="cookie-title">{t("cookieSettings")}</strong>
-          <p>{t("cookieNote")}</p>
-          <button
-            className="btn btn--ghost"
-            onClick={() => cookies.current?.close()}
-          >
-            {t("close")}
-          </button>
-        </div>
-      </dialog>
     </footer>
   );
 }
@@ -246,8 +233,10 @@ export function Site({ children }: { children: ReactNode }) {
       messages={messages[locale]}
     >
       <div className="app-shell" lang={locale}>
-        <Navbar />
-        <main className="app-main">{children}</main>
+        <SessionProvider>
+          <Navbar />
+          <main className="app-main">{children}</main>
+        </SessionProvider>
         <Footer ro={locale === "ro"} />
       </div>
     </NextIntlClientProvider>

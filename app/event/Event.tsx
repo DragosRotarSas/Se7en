@@ -11,15 +11,8 @@ import {
   useCoverTransition,
   usePageEnter,
 } from "../components/coverTransition";
-import type { Pass } from "./registration";
 
-export default function Event({
-  event: e,
-  initialPass,
-}: {
-  event: EventInfo;
-  initialPass: Pass | null;
-}) {
+export default function Event({ event: e }: { event: EventInfo }) {
   const { ref: cover, flying } = useCoverTransition(e.id);
   const entering = usePageEnter();
   const { ro } = useLanguage();
@@ -120,7 +113,7 @@ export default function Event({
               </div>
             </a>
           </div>
-          <Registration event={e} initialPass={initialPass} />
+          <Registration event={e} />
           <div className="map-card">
             <div className="map-card-head">
               <h3>{t("location")}</h3>

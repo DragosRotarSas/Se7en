@@ -28,12 +28,16 @@ const columns = `e.id,e.title,e.branch,e.venue,e.thumbnail,e.capacity,e.starts_a
 
 type DatabaseRow<T> = Omit<T, "startsAt"> & { startsAt: Date };
 
-export async function listEvents(): Promise<CardEvent[]> {
+export async function listEvents(userId?: string): Promise<CardEvent[]> {
   const { rows } = await database().query<DatabaseRow<CardEvent>>(`
  SELECT ${columns} FROM "Event" e
+ WHERE $1::uuid IS NULL OR EXISTS (
+   SELECT 1 FROM "Registration" mine
+   WHERE mine."eventId"=e.id AND mine."userId"=$1 AND mine.status <> 'CANCELLED'
+ )
  ORDER BY (e.starts_at > now()) DESC,
           CASE WHEN e.starts_at > now() THEN e.starts_at END ASC,
-          e.starts_at DESC, e.id`);
+          e.starts_at DESC, e.id`, [userId ?? null]);
   return rows.map((row) => ({ ...row, startsAt: row.startsAt.toISOString() }));
 }
 

@@ -1297,10 +1297,6 @@ dialog::backdrop {
 .site-bottom span:last-child {
   letter-spacing: 0.035em;
 }
-.site-notice {
-  padding: 1.4rem;
-  font-size: 1rem;
-}
 @media (max-width: 1199px) {
   .site-top {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1379,5 +1375,34 @@ dialog::backdrop {
   .page-enter .detail-left-body > article,
   .page-enter .detail-sidebar {
     animation: enter-page 320ms ease-out 60ms backwards;
+  }
+}
+
+/* Account controls */
+.account-trigger {
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border-color: var(--border-strong);
+}
+.account-panel {
+  padding: clamp(16px, 5vw, 28px);
+}
+.account-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.account-heading h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.account-panel .nav-link {
+  justify-content: center;
+}
+@media (max-width: 380px) {
+  .account-trigger {
+    padding-inline: 6px;
+    font-size: .78rem;
   }
 }
