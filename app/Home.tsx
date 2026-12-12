@@ -1,4 +1,5 @@
 "use client";
+import { rememberCover, usePageEnter } from "./components/coverTransition";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -23,6 +24,7 @@ export default function Home({ events }: { events: CardEvent[] }) {
   const branch = params.get("branch") || "";
   const selected = Object.hasOwn(branches, branch) ? branch : "";
   const needle = normalize(query);
+  const entering = usePageEnter();
   const matches = events.filter(
     (e) =>
       (!selected || e.branch === selected) &&
@@ -32,7 +34,7 @@ export default function Home({ events }: { events: CardEvent[] }) {
   );
 
   return (
-    <div className="scrolling-div">
+    <div className={"scrolling-div" + (entering ? " page-enter" : "")}>
       <div className="events-hero-inner">
         <h1 className="events-title">{t("eventsTitle")}</h1>
         <SearchBox mobile />
@@ -88,10 +90,11 @@ function EventCard({ event: e, ro }: { event: CardEvent; ro: boolean }) {
   return (
     <Link
       className="event-card"
+      onNavigate={() => rememberCover(e.id)}
       href={"/event/" + e.id + (ro ? "" : "?lang=en")}
       aria-label={e.title}
     >
-      <div className="event-card-media">
+      <div id={`card-cover-${e.id}`} className="event-card-media">
         <Cover src={e.thumbnail} compact />
         <div className="event-card-media-overlay" />
         <div className="event-card-badges-top">

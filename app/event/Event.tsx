@@ -1,27 +1,31 @@
 "use client";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import Link from "next/link";
-import {
-  ArrowLeft,
-  ExternalLink,
-  Mail,
-  MapPin,
-  QrCode,
-  Share2,
-} from "lucide-react";
-import { home, useLanguage } from "../components/Site";
+import { ExternalLink, MapPin, Share2 } from "lucide-react";
+import { useLanguage } from "../components/Site";
 import { branches, Cover, DateTile } from "../components/EventParts";
 import type { EventInfo } from "../events";
 import Registration from "./registration";
 import { AddToCalendar } from "./add-to-calendar";
-export default function Event({ event: e }: { event: EventInfo }) {
+import {
+  useCoverTransition,
+  usePageEnter,
+} from "../components/coverTransition";
+import type { Pass } from "./registration";
+
+export default function Event({
+  event: e,
+  initialPass,
+}: {
+  event: EventInfo;
+  initialPass: Pass | null;
+}) {
+  const { ref: cover, flying } = useCoverTransition(e.id);
+  const entering = usePageEnter();
   const { ro } = useLanguage();
 
   const [copied, setCopied] = useState(false);
 
-  const [hasQr, setHasQr] = useState(false);
-  const [lookup, setLookup] = useState(0);
   const t = useTranslations();
   const date = new Date(e.startsAt);
   const locale = ro ? "ro-RO" : "en-GB";
@@ -30,15 +34,6 @@ export default function Event({ event: e }: { event: EventInfo }) {
   const map =
     "https://www.google.com/maps/search/?api=1&query=" +
     encodeURIComponent(e.venue);
-  const full = e.taken >= e.capacity;
-  const status = !e.open
-    ? t("registrationClosed")
-    : full
-      ? t("waitlist")
-      : t("registrationOpen");
-  function retrieve() {
-    setLookup((n) => n + 1);
-  }
   async function share() {
     const url = location.origin + location.pathname;
     try {
@@ -55,81 +50,42 @@ export default function Event({ event: e }: { event: EventInfo }) {
     }
   }
   return (
-    <div className="detail-page">
-      <div className="detail-back-row">
-        <Link className="back-link" href={home(ro)}>
-          <ArrowLeft aria-hidden="true" size={17} />
-          {t("allEvents")}
-        </Link>
-        <button className="btn btn--ghost btn--sm" onClick={retrieve}>
-          <QrCode aria-hidden size={17} />
-          {hasQr ? t("viewQrTicket") : t("myTicket")}
-        </button>
-      </div>
+    <div className={"detail-page" + (entering ? " page-enter" : "")}>
       <div className="detail-grid">
+        {/* Invisible copy that sizes the first grid row, so the sidebar starts under the
+            title while the real title rides along in the sticky left column. */}
+        <div className="detail-title detail-title-spacer" aria-hidden="true">
+          {e.title}
+        </div>
         <div className="detail-left">
-          <div className="detail-cover-stage">
-            <Cover src={e.thumbnail} />
-            <div className="detail-cover-badges">
-              <span className="pill pill--neutral">
-                <span className="status-dot" />
-                {city}
-              </span>
-              {typeof e.points === "number" ? (
-                <span className="pill pill--points">
-                  +{e.points} {t("points")}
-                </span>
-              ) : (
-                <span
-                  className={
-                    "pill pill--" +
-                    (!e.open ? "neutral" : full ? "waitlist" : "registered")
-                  }
-                >
-                  {status}
-                </span>
-              )}
+          <h1 className="detail-title">{e.title}</h1>
+          <div className="detail-left-body">
+            <div
+              ref={cover}
+              className={"detail-cover-stage" + (flying ? " cover-flying" : "")}
+            >
+              <Cover src={e.thumbnail} />
             </div>
-          </div>
-          <article className="detail-section-card">
-            <h2 className="detail-section-title">{t("aboutTheEvent")}</h2>
-            <p className="detail-description-text">{e.description}</p>
-          </article>
-          {e.agenda.length > 0 && (
             <article className="detail-section-card">
-              <h2 className="detail-section-title">{t("agenda")}</h2>
-              <ul className="detail-agenda-list">
-                {e.agenda.map((item, i) => (
-                  <li className="detail-agenda-item" key={i}>
-                    <span className="detail-agenda-dot" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
+              <h2 className="detail-section-title">{t("aboutTheEvent")}</h2>
+              <p className="detail-description-text">{e.description}</p>
             </article>
-          )}
-          <div className="detail-note-banner">{t("reservationNote")}</div>
+            {e.agenda.length > 0 && (
+              <article className="detail-section-card">
+                <h2 className="detail-section-title">{t("agenda")}</h2>
+                <ul className="detail-agenda-list">
+                  {e.agenda.map((item, i) => (
+                    <li className="detail-agenda-item" key={i}>
+                      <span className="detail-agenda-dot" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            )}
+          </div>
         </div>
         <aside className="detail-sidebar">
-          <h1 className="detail-title">{e.title}</h1>
-          <div className="organizer-row">
-            <div className="organizer-left">
-              <span className="organizer-badge">RS</span>
-              <div>
-                <div className="organizer-name">
-                  {e.organizer || "ROSPIN" + (e.branch ? " " + city : "")}
-                </div>
-                <div className="organizer-sub">{t("organizer")}</div>
-              </div>
-            </div>
-            <a
-              className="nav-link"
-              aria-label={t("contact")}
-              href="mailto:contact@rospin.org"
-            >
-              <Mail aria-hidden="true" size={17} />
-            </a>
-          </div>
           <div className="info-list">
             <div className="info-row">
               <DateTile startsAt={e.startsAt} />
@@ -164,7 +120,7 @@ export default function Event({ event: e }: { event: EventInfo }) {
               </div>
             </a>
           </div>
-          <Registration event={e} lookup={lookup} onQr={setHasQr} />
+          <Registration event={e} initialPass={initialPass} />
           <div className="map-card">
             <div className="map-card-head">
               <h3>{t("location")}</h3>

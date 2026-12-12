@@ -72,24 +72,7 @@ export function Capacity({
         </span>
         {e.open && <span>{t("availability", { count: free })}</span>}
       </div>
-      <div
-        role="progressbar"
-        aria-label={t("booked")}
-        aria-valuenow={Math.min(e.taken, e.capacity)}
-        aria-valuemin={0}
-        aria-valuemax={e.capacity}
-        className="capacity-bar"
-      >
-        <div
-          className={"capacity-fill" + (free ? "" : " capacity-fill--full")}
-          style={{ width: Math.min(100, (e.taken * 100) / e.capacity) + "%" }}
-        />
-      </div>
-      {waiting !== undefined && !free && (
-        <div className="capacity-row capacity-row--muted">
-          {t("waitlistLabel")}: {waiting}
-        </div>
-      )}
+
     </div>
   );
 }
