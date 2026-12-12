@@ -20,6 +20,7 @@ export type CardEvent = {
 };
 
 export type EventInfo = CardEvent & {
+  revision: number;
   description: string;
   /** Length in hours, e.g. 1.5. */
   duration: number;
@@ -39,7 +40,7 @@ type DatabaseRow<T> = Omit<T, "startsAt"> & { startsAt: Date };
 
 export async function listEvents(userId?: string): Promise<CardEvent[]> {
   const { rows } = await database().query<DatabaseRow<CardEvent>>(`
- SELECT ${columns}, c.id IS NOT NULL AS attended FROM "Event" e
+ SELECT ${columns}, c.id IS NOT NULL AS attended FROM "ActiveEvent" e
  LEFT JOIN "CheckIn" c ON c."eventId"=e.id AND c."userId"=$1::uuid
  WHERE $1 IS NULL OR c.id IS NOT NULL OR EXISTS (
    SELECT 1 FROM "Registration" mine
@@ -58,18 +59,14 @@ export async function getEvent(id: string): Promise<EventInfo | null> {
   } = await database().query<DatabaseRow<EventInfo>>(
     `
  SELECT ${columns},e.description,e.duration::float8 AS duration,e.images,
-        to_jsonb(e)->>'organizer' AS organizer,
-        to_jsonb(e)->'agenda' AS agenda,
+        e.organizer,e.agenda,e.revision,
         (SELECT count(*)::int FROM "Registration" WHERE "eventId"=e.id AND status='WAITLISTED') AS waiting
- FROM "Event" e WHERE e.id=$1`,
+ FROM "ActiveEvent" e WHERE e.id=$1`,
     [id],
   );
   if (!row) return null;
   return {
     ...row,
     startsAt: row.startsAt.toISOString(),
-    agenda: Array.isArray(row.agenda)
-      ? row.agenda.filter((x) => typeof x === "string")
-      : [],
   };
 }

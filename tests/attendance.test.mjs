@@ -1,54 +1,10 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
-import { once } from "node:events";
-import { createServer } from "node:http";
 import test from "node:test";
-import next from "next";
-import pg from "pg";
+import { testApp } from "./test-app.mjs";
 
-// Use the built API against an empty, private schema. Never seed the application's tables.
 test("QR attendance, staff scope and points", async t => {
-  const url = new URL(process.env.DATABASE_URL);
-  const schema = "qr_test_" + randomBytes(10).toString("hex");
-  const db = new pg.Client({ connectionString: url.href });
-  await db.connect();
-  await db.query("CREATE SCHEMA " + schema);
-  t.after(async () => {
-    await db.query("DROP SCHEMA " + schema + " CASCADE");
-    await db.end();
-  });
-  await db.query("SET search_path TO " + schema);
-  url.searchParams.set("options", "-c search_path=" + schema);
-  process.env.DATABASE_URL = url.href;
-  process.env.QR_PUBLIC_ORIGIN = "";
-  await import("../db/setup.mjs");
-
-  const app = next({ dev: false });
-  await app.prepare();
-  const server = createServer(app.getRequestHandler());
-  server.listen(0, "127.0.0.1");
-  await once(server, "listening");
-  t.after(async () => {
-    server.close();
-    await app.close();
-    await globalThis.eventsPool?.end();
-  });
-  const origin = "http://127.0.0.1:" + server.address().port;
-
-  async function api(path, session, body, expected = 200, method = body ? "POST" : "GET") {
-    const headers = { "Content-Type": "application/json" };
-    if (session) headers.Authorization = "Bearer " + session;
-    const response = await fetch(origin + "/api/" + path, { method, headers, body: JSON.stringify(body) });
-    const data = await response.json();
-    assert.equal(response.status, expected, path + " " + (data?.error || ""));
-    return data;
-  }
-  async function account(name) {
-    const data = await api("account", null, {
-      mode: "signup", name, email: name + "@example.invalid", password: randomBytes(16).toString("hex"),
-    });
-    return data.sessionToken;
-  }
+  const { db, origin, api, account } = await testApp(t);
   const staff = await account("staff");
   const coordinator = await account("coordinator");
   const participant = await account("participant");
@@ -167,4 +123,19 @@ test("QR attendance, staff scope and points", async t => {
   assert.ok(finalCsv.includes(`"'=André, ""Test""","guest@example.invalid","Present"`));
   assert.equal((await db.query('SELECT * FROM "CheckIn"')).rowCount, 3);
   assert.equal((await db.query('SELECT * FROM "PointTransaction"')).rowCount, 3);
+
+  await db.query(`UPDATE "Event" SET starts_at=now()-interval '45 minutes' WHERE id=1`);
+  assert.equal((await api("feedback", participant)).pending.eventId, 1);
+  const answer = { eventId: 1, rating: 5, comment: "Helpful" };
+  await api("feedback", cancelled, answer, 403);
+  await api("feedback", participant, answer);
+  assert.equal((await api("feedback?event=1", participant)).rating, 5);
+  assert.equal((await api("feedback", participant)).pending, null);
+  await api("manage/events?id=1", coordinator, { revision: 1 }, 200, "DELETE");
+  await api("feedback", participant, answer, 403);
+  await api("staff/qr", staff, { eventId: 1 }, 403);
+  assert.equal((await api("feedback", walkIn)).pending, null);
+  assert.equal((await api("account", participant)).points, 17);
+  assert.equal((await db.query('SELECT * FROM "EventFeedback"')).rowCount, 1);
+  assert.equal((await db.query('SELECT * FROM "CheckIn"')).rowCount, 3);
 });

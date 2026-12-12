@@ -10,7 +10,7 @@ async function passwordHash(password) {
   return salt + ":" + (await derive(password, salt, 64)).toString("hex");
 }
 
-// Default admin and staff accounts, created or refreshed on every run.
+// Default admin and staff accounts for local setup. Skip these on schema upgrades.
 // Passwords come from .env.local; local databases fall back to dev passwords.
 async function seedStaff(client) {
   const local = /@(localhost|127\.0\.0\.1|\[::1\])[:/]/.test(process.env.DATABASE_URL);
@@ -47,12 +47,12 @@ const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
 await client.connect();
 try {
   await client.query("BEGIN");
-  const files = ["core.sql", "events.sql", "accounts.sql", "attendance.sql", "feedback.sql"];
+  const files = ["core.sql", "events.sql", "accounts.sql", "attendance.sql", "feedback.sql", "management.sql"];
   if (process.argv.includes("--seed")) files.push("seed.sql");
   for (const file of files) {
     await client.query(await readFile(new URL(file, import.meta.url), "utf8"));
   }
-  const staff = await seedStaff(client);
+  const staff = process.argv.includes("--migrate-only") ? [] : await seedStaff(client);
   await client.query("COMMIT");
   console.log("Applied", files.join(", "));
   if (staff.length) {

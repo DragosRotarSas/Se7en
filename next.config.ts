@@ -18,6 +18,7 @@ function localDevOrigins(): string[] {
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  turbopack: { root: __dirname },
   allowedDevOrigins: [
     ...localDevOrigins(),
     ...(process.env.QR_PUBLIC_ORIGIN ? [new URL(process.env.QR_PUBLIC_ORIGIN).hostname] : []),

@@ -254,7 +254,9 @@ img {
   flex-direction: column;
   flex-shrink: 0;
 }
-/* Only the date inside a card overlaps its cover. */
+.event-card .date-tile {
+  aspect-ratio: 1;
+}
 .event-card-head .date-tile {
   position: absolute;
   top: -50px;
@@ -549,6 +551,7 @@ dialog::backdrop {
   }
 }
 .event-card {
+  --card-inset: 16px;
   display: flex;
   flex-direction: column;
   border-radius: var(--radius-lg);
@@ -593,7 +596,7 @@ dialog::backdrop {
   pointer-events: none;
 }
 .event-card-body {
-  padding: 16px;
+  padding: var(--card-inset);
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -1898,3 +1901,12 @@ textarea:focus-visible {
     font-size: 16px !important;
   }
 }
+
+.event-section-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 14px;
+}
+.event-section-heading .events-title { margin: 0; }

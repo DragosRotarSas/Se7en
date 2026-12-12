@@ -6,6 +6,7 @@ import { useLanguage } from "../components/Site";
 import { branches, DateTile, EventPoints } from "../components/EventParts";
 import { CoverGallery } from "./CoverGallery";
 import type { EventInfo } from "../events";
+import { eventZone, gallery } from "../../lib/event-options";
 import Registration from "./registration";
 import { FeedbackCard } from "../components/Feedback";
 import { AddToCalendar } from "./add-to-calendar";
@@ -22,15 +23,12 @@ export default function Event({ event: e }: { event: EventInfo }) {
   const [copied, setCopied] = useState(false);
   // Two days after the event ends: show only its information.
   const past = e.past;
-  // The cover photo first, then the event's other photos, without repeats.
-  const photos = [e.thumbnail, ...e.images].filter(
-    (src, i, all) => src && all.indexOf(src) === i,
-  );
+  const photos = gallery(e);
 
   const t = useTranslations();
   const date = new Date(e.startsAt);
   const locale = ro ? "ro-RO" : "en-GB";
-  const zone = { timeZone: "Europe/Bucharest" };
+  const zone = { timeZone: eventZone };
   const city = branches[e.branch || ""] || "ROSPIN";
   const map =
     "https://www.google.com/maps/search/?api=1&query=" +
@@ -69,7 +67,7 @@ export default function Event({ event: e }: { event: EventInfo }) {
               ref={cover}
               className={"detail-cover-stage" + (flying ? " cover-flying" : "")}
             >
-              <CoverGallery photos={photos} />
+              <CoverGallery key={e.revision} photos={photos.length ? photos : [""]} />
             </div>
             {/* Date and place, together under the cover. */}
             <article className="detail-section-card event-info-card">
@@ -117,6 +115,7 @@ export default function Event({ event: e }: { event: EventInfo }) {
             <article className="detail-section-card">
               <h2 className="detail-section-title">{t("aboutTheEvent")}</h2>
               <p className="detail-description-text">{e.description}</p>
+              {e.organizer && <p className="info-row-secondary">{t("organizer")} · {e.organizer}</p>}
             </article>
             {e.agenda.length > 0 && (
               <article className="detail-section-card">

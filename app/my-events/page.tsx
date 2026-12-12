@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, ErrorMessage, useAccount } from "../components/Session";
 import type { CardEvent } from "../events";
-import MyEvents from "./MyEvents";
+import EventSections from "../components/EventSections";
 
 export default function Page() {
   const user = useAccount();
@@ -21,5 +21,5 @@ export default function Page() {
     }).catch(() => setError("connectionError"));
   }, [router, user]);
 
-  return events ? <MyEvents events={events} /> : <ErrorMessage code={error} />;
+  return events ? <EventSections events={events} /> : <ErrorMessage code={error} />;
 }

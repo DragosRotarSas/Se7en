@@ -18,10 +18,11 @@ export async function api(path: string, method = "GET", data?: object, signal?: 
   const token = localStorage.getItem(storageKey);
   const headers = new Headers();
   if (token) headers.set("Authorization", "Bearer " + token);
-  if (data) headers.set("Content-Type", "application/json");
+  const multipart = data instanceof FormData;
+  if (data && !multipart) headers.set("Content-Type", "application/json");
   const response = await fetch("/api/" + path, {
     method, headers, signal, credentials: "omit", cache: "no-store",
-    body: data ? JSON.stringify(data) : undefined,
+    body: multipart ? data : data ? JSON.stringify(data) : undefined,
   });
   // Files (like the attendance CSV) come back as a Blob; everything else, errors included, is JSON.
   const type = response.headers.get("content-type") ?? "";

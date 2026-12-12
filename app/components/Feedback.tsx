@@ -29,10 +29,15 @@ function FeedbackForm({ eventId, initial, onSaved, children }: {
     if (!rating || busy) return;
     setBusy(true);
     setError("");
-    const result = await api("feedback", "POST", { eventId, rating, comment });
-    setBusy(false);
-    if (result?.error) return setError(result.error);
-    onSaved({ rating, comment: comment.trim() });
+    try {
+      const result = await api("feedback", "POST", { eventId, rating, comment });
+      if (result?.error) return setError(result.error);
+      onSaved({ rating, comment: comment.trim() });
+    } catch {
+      setError("connectionError");
+    } finally {
+      setBusy(false);
+    }
   }
 
   const shown = hover || rating;

@@ -3,14 +3,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Orbit } from "lucide-react";
 import type { CardEvent } from "../events";
-
-export const branches: Record<string, string> = {
-  BUCURESTI: "București",
-  CLUJ_NAPOCA: "Cluj-Napoca",
-  TIMISOARA: "Timișoara",
-  PITESTI: "Pitești",
-  BUZAU: "Buzău",
-};
+import { eventZone as timeZone } from "../../lib/event-options";
+export { branches } from "../../lib/event-options";
 
 export function Cover({
   src,
@@ -43,7 +37,6 @@ export function Cover({
 export function DateTile({ startsAt }: { startsAt: string }) {
   const date = new Date(startsAt);
   const locale = useLocale() === "ro" ? "ro-RO" : "en-GB";
-  const timeZone = "Europe/Bucharest";
   return (
     <div className="date-tile" aria-hidden="true">
       <span className="date-tile-month">
@@ -68,26 +61,8 @@ export function EventPoints({ points, compact = false }: {
   );
 }
 
-export function Capacity({
-  event: e,
-  waiting,
-}: {
-  event: CardEvent;
-  waiting?: number;
-}) {
+export function SeatCount({ event }: { event: CardEvent }) {
   const t = useTranslations();
-  const free = Math.max(0, e.capacity - e.taken);
-  return (
-    <div className="capacity-block">
-      {/* One line: spots left while registration is open, spots taken after. */}
-      <div className="capacity-row">
-        <span>
-          {e.open
-            ? t("spotsLeft", { count: free, total: e.capacity })
-            : t("spotsTaken", { count: e.taken, total: e.capacity })}
-        </span>
-      </div>
-
-    </div>
-  );
+  const count = event.open ? Math.max(0, event.capacity - event.taken) : event.taken;
+  return <span>{t(event.open ? "spotsLeft" : "spotsTaken", { count, total: event.capacity })}</span>;
 }

@@ -15,7 +15,7 @@ const staffActions = [
 
 const coordinatorActions = [
   ...staffActions,
-  { label: "modifyEvents", icon: CalendarCog, href: null },
+  { label: "modifyEvents", icon: CalendarCog, href: "/staff/manage" },
 ];
 
 export function StaffMenu() {
@@ -42,15 +42,11 @@ export function StaffMenu() {
       </button>
       {open && (
         <PanelDialog title={title} onClose={() => setOpen(false)}>
-          {actions.map(({ label, icon: Icon, href }) => href ? (
+          {actions.map(({ label, icon: Icon, href }) => (
             <a key={label} className="btn btn--primary staff-action" href={href + suffix}
               target="_blank" rel="noopener" onClick={() => setOpen(false)}>
               <Icon size={20} aria-hidden /> {t(label)} <ArrowUpRight size={18} aria-hidden />
             </a>
-          ) : (
-            <button key={label} disabled className="btn btn--ghost staff-action">
-              <Icon size={20} aria-hidden /> {t(label)} <small>{t("comingSoon")}</small>
-            </button>
           ))}
         </PanelDialog>
       )}

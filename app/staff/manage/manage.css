@@ -1,0 +1,108 @@
+.event-card-media .edit-tile {
+  position: absolute;
+  top: var(--card-inset);
+  right: var(--card-inset);
+  justify-content: center;
+  align-items: center;
+  transition: background .16s, color .16s;
+}
+.event-card:is(:hover, :focus-visible) .edit-tile {
+  color: var(--bg-base);
+  background: var(--text-primary);
+}
+.event-editor {
+  max-width: 1140px;
+  margin-inline: auto;
+}
+.event-editor > .nav-link {
+  align-self: flex-start;
+  padding-inline: 0;
+}
+.editor-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(340px, 1fr);
+  gap: 20px;
+  align-items: start;
+  border: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.editor-grid .detail-section-title {
+  margin-bottom: 4px;
+}
+.editor-grid .form-input {
+  font: inherit;
+  min-width: 0;
+}
+.editor-grid textarea {
+  resize: vertical;
+}
+.editor-grid .form-field, .editor-grid .register-form {
+  min-width: 0;
+}
+.editor-photos { grid-column: 1 / -1; }
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+}
+.editor-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.editor-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap-reverse;
+  margin-top: 20px;
+  gap: 12px;
+}
+.editor-actions .btn--primary { margin-left: auto; }
+.event-editor [role="alert"] { margin-top: 12px; }
+.photo-add { border-style: dashed; min-height: 60px; }
+.photo-grid:empty { display: none; }
+.photo-item {
+  position: relative;
+  background: var(--bg-surface);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.photo-item img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+.photo-item .pill {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+}
+.photo-tools {
+  display: flex;
+  justify-content: space-around;
+}
+.photo-tools button {
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: none;
+  height: 40px;
+  flex: 1;
+  color: var(--text-primary);
+}
+.photo-tools button:disabled { opacity: .3; cursor: default; }
+.photo-tools button:enabled:hover { background: var(--bg-surface-hover); }
+.photo-tools button:last-child { color: #ff979e; }
+@media (max-width: 940px) {
+  .editor-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 500px) {
+  .editor-grid .detail-section-card { padding: 16px; }
+  .editor-actions .btn { width: 100%; }
+}
+@media (max-width: 400px) {
+  .editor-pair { grid-template-columns: minmax(0, 1fr); }
+}

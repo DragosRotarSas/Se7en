@@ -18,7 +18,7 @@ export type FeedbackState = {
 export async function pendingFeedback(userId: string): Promise<PendingFeedback | null> {
   const { rows } = await database().query<PendingFeedback>(`
     SELECT e.id AS "eventId", e.title
-    FROM "CheckIn" c JOIN "Event" e ON e.id = c."eventId"
+    FROM "CheckIn" c JOIN "ActiveEvent" e ON e.id = c."eventId"
     WHERE c."userId" = $1 AND ${feedbackOpen}
       AND NOT EXISTS (SELECT 1 FROM "EventFeedback" f WHERE f."eventId" = e.id AND f."userId" = $1)
     ORDER BY e.starts_at DESC
@@ -29,7 +29,7 @@ export async function pendingFeedback(userId: string): Promise<PendingFeedback |
 export async function feedbackFor(userId: string, eventId: number): Promise<FeedbackState> {
   const { rows: [row] } = await database().query<FeedbackState>(`
     SELECT (${feedbackOpen}) AS open, f.rating, COALESCE(f.comment, '') AS comment
-    FROM "CheckIn" c JOIN "Event" e ON e.id = c."eventId"
+    FROM "CheckIn" c JOIN "ActiveEvent" e ON e.id = c."eventId"
     LEFT JOIN "EventFeedback" f ON f."eventId" = e.id AND f."userId" = c."userId"
     WHERE c."userId" = $1 AND c."eventId" = $2`, [userId, eventId]);
   return row ?? { open: false, rating: null, comment: "" };
@@ -53,7 +53,7 @@ export async function saveFeedback(userId: string, data: Record<string, unknown>
   const { rowCount } = await database().query(`
     INSERT INTO "EventFeedback" ("eventId", "userId", rating, comment)
     SELECT e.id, c."userId", $3, NULLIF($4, '')
-    FROM "CheckIn" c JOIN "Event" e ON e.id = c."eventId"
+    FROM "CheckIn" c JOIN "ActiveEvent" e ON e.id = c."eventId"
     WHERE c."userId" = $1 AND c."eventId" = $2 AND ${feedbackOpen}
     ON CONFLICT ("eventId", "userId") DO ${skip ? "NOTHING" : `UPDATE
       SET rating = EXCLUDED.rating, comment = EXCLUDED.comment, "updatedAt" = now()`}`,

@@ -1,5 +1,5 @@
 "use client";
-import { Capacity } from "../components/EventParts";
+import { SeatCount } from "../components/EventParts";
 import { useTranslations } from "next-intl";
 import { AccessForm } from "../components/AccessForm";
 import { api, ErrorMessage, useAccount } from "../components/Session";
@@ -98,7 +98,9 @@ export default function Registration({ event: e }: { event: EventInfo }) {
               : t("registrationClosed")}
         </h2>
       </div>
-      <Capacity event={e} waiting={e.waiting} />
+      <div className="capacity-block">
+        <div className="capacity-row"><SeatCount event={e} /></div>
+      </div>
       {active ? (
         <>
           <div

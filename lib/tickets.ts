@@ -177,7 +177,7 @@ export async function handle(request: Request, id: string, action: Action) {
       const user = await currentUser(request);
       const { rows: [row] } = await database().query<Signup & { starts_at: Date; duration: number; scanned: boolean }>(
         `SELECT r.id,r.status,e.starts_at,e.duration::float8 AS duration,c.id IS NOT NULL AS scanned
-         FROM "Event" e
+         FROM "ActiveEvent" e
          LEFT JOIN "Registration" r ON r."eventId"=e.id AND r."userId"=$2 AND r.status <> 'CANCELLED'
          LEFT JOIN "CheckIn" c ON c."eventId"=e.id AND c."userId"=$2
          WHERE e.id=$1 AND (r.id IS NOT NULL OR c.id IS NOT NULL)`,
@@ -195,7 +195,7 @@ export async function handle(request: Request, id: string, action: Action) {
       // Verify credentials before taking the event's capacity lock.
       const account = action === "create" && !user ? await identify(db,data,data.mode) : null;
       const {rows: [event]} = await db.query<Event>(`SELECT *, starts_at > clock_timestamp() AS open
-        FROM "Event" WHERE id=$1 FOR UPDATE`,[id]);
+        FROM "ActiveEvent" WHERE id=$1 FOR UPDATE`,[id]);
       if (!event) throw new Problem("notFound",404);
       if (action === "checkin") return checkIn(db,event,data);
       const userId = user?.id ?? account?.id;

@@ -1,4 +1,5 @@
 "use client";
+import { eventZone } from "../../lib/event-options";
 import { StaffMenu } from "./StaffMenu";
 import { AccountButton } from "./Account";
 import { SessionProvider } from "./Session";
@@ -218,8 +219,28 @@ function Footer({ ro }: { ro: boolean }) {
   );
 }
 
+const eventChannel = "rospin.events";
+
+export function notifyEventChange(id: number) {
+  if (!("BroadcastChannel" in window)) return;
+  const channel = new BroadcastChannel(eventChannel);
+  channel.postMessage(id);
+  channel.close();
+}
+
 export function Site({ children }: { children: ReactNode }) {
-  const scanner = usePathname() === "/staff/scan";
+  const path = usePathname();
+  const router = useRouter();
+  const scanner = path === "/staff/scan";
+  // The coordinator edits in another tab. Refresh only affected public pages.
+  useEffect(() => {
+    if (!("BroadcastChannel" in window) || (path !== "/" && !path.startsWith("/event/"))) return;
+    const channel = new BroadcastChannel(eventChannel);
+    channel.onmessage = ({ data }) => {
+      if (path === "/" || path === "/event/" + data) router.refresh();
+    };
+    return () => channel.close();
+  }, [path, router]);
   const locale = useSearchParams().get("lang") === "en" ? "en" : "ro";
   useEffect(() => {
     const root = document.documentElement;
@@ -232,7 +253,7 @@ export function Site({ children }: { children: ReactNode }) {
   return (
     <NextIntlClientProvider
       locale={locale}
-      timeZone="Europe/Bucharest"
+      timeZone={eventZone}
       messages={messages[locale]}
     >
       <SessionProvider>

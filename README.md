@@ -15,6 +15,9 @@ Open [the event list](http://localhost:3000). On a new demo installation, add
 `--seed` to the setup command for sample roles. See [EVENTS.md](EVENTS.md) for
 registration, personal tickets and the staff API.
 
+For an existing database use `npm run db:setup -- --migrate-only` to update
+the schema without refreshing demo staff credentials.
+
 ## Event menus
 
 Staff, branch coordinators and admins can scan QR codes, generate codes and
@@ -26,6 +29,19 @@ The CSV uses the interface language, UTF-8 and Bucharest time. It includes
 registered participants and everyone checked in, including walk-ins. Cancelled
 and waitlisted reservations without a check-in are excluded. The file contains
 names and email addresses, so share it only with authorized organizers.
+
+### Editing events
+
+**Coordinator Menu → Modify Events** opens `/staff/manage` in a new tab.
+All active events are listed. Coordinators can create or transfer events to any branch.
+They can manage events in their branches and those they created or transferred. A role without a branch gives access to all branches.
+Dates and times use Bucharest time. The first photo is the cover. Upload up
+to 10 JPEG, PNG or WebP images (20 MB total per save). Uploaded images are
+resized and stored as WebP in PostgreSQL.
+
+Removing an event hides it and disables tickets while retaining the attendance,
+feedback and points history. Increasing capacity promotes waiting participants
+in order. Saving an outdated version returns a conflict.
 
 ## Staff scanning
 
@@ -63,10 +79,11 @@ HTTP and HTTPS for deployed sites.
 ```sh
 npm run typecheck
 npm run build
-node --env-file=.env.local --test tests/attendance.test.mjs
+node --env-file=.env.local --test tests/*.test.mjs
 ```
 
 The integration test runs the production build on a temporary loopback port.
 It creates and removes a separate PostgreSQL schema, so the local database
 user needs permission to create schemas. It covers staff scope, code expiry,
-walk-ins, duplicate scans, concurrent requests, points and attendance history.
+walk-ins, duplicate scans, concurrent requests, points, attendance history,
+feedback, coordinator access, photo uploads and the event lifecycle.

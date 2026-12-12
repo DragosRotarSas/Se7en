@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type ComponentType } from "react";
+import { eventZone } from "../../lib/event-options";
 import type { StaffEvent } from "../../lib/staff";
 import { api, ErrorMessage, useAccount } from "./Session";
 
@@ -46,7 +47,7 @@ export function StaffEventStage({ title, action: Action }: {
                 {events.map(item => (
                   <option key={item.id} value={item.id}>
                     {item.title} · {item.venue} · {new Date(item.startsAt).toLocaleString(locale,
-                      { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Bucharest" })}
+                      { dateStyle: "medium", timeStyle: "short", timeZone: eventZone })}
                   </option>
                 ))}
               </select>
