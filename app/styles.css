@@ -241,6 +241,9 @@ img {
 }
 
 .pill--points {
+  margin-left: auto;
+  flex-shrink: 0;
+  white-space: nowrap;
   background: rgba(10, 11, 13, 0.8);
   border: 1px solid rgba(229, 190, 59, 0.35);
   color: var(--rospin-yellow);
@@ -308,6 +311,10 @@ img {
   font-size: 0.76rem;
   color: var(--text-secondary);
   font-weight: 500;
+}
+
+.capacity-row > span + span {
+  text-align: right;
 }
 
 .capacity-row--muted {
@@ -557,17 +564,6 @@ dialog::backdrop {
   );
   pointer-events: none;
 }
-.event-card-badges-top {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  right: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  z-index: 2;
-}
 .event-card-body {
   padding: 16px;
   display: flex;
@@ -577,17 +573,18 @@ dialog::backdrop {
 }
 .event-card-head {
   display: flex;
-  align-items: flex-start;
+  flex: 1;
   gap: 12px;
   position: relative;
 }
 .event-card-title-group {
   min-width: 0;
   flex: 1;
-  padding-right: 63px;
+  display: flex;
+  flex-direction: column;
 }
 .event-card-title {
-  margin: 0 0 6px;
+  margin: 0 63px 6px 0;
   font-size: 0.98rem;
   font-weight: 700;
   line-height: 1.35;
@@ -598,6 +595,7 @@ dialog::backdrop {
   overflow: hidden;
 }
 .event-card-meta {
+  margin-top: auto;
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -610,7 +608,7 @@ dialog::backdrop {
   gap: 6px;
   min-width: 0;
 }
-.event-card-meta-row span {
+.event-card-meta-row span:not(.pill) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -875,9 +873,7 @@ dialog::backdrop {
   color: var(--text-secondary);
 }
 /* Attendance points sit at the right end of the date row. */
-.info-row-points {
-  margin-left: auto;
-  flex-shrink: 0;
+.info-row .pill--points {
   font-size: 0.8rem;
   padding: 5px 11px;
 }
@@ -1129,6 +1125,32 @@ dialog::backdrop {
   background: var(--bg-surface);
   color: var(--text-primary);
   font-size: 0.88rem;
+}
+.password-field {
+  position: relative;
+}
+.password-field input {
+  padding-inline-end: 46px;
+}
+.password-field input::-ms-reveal {
+  display: none;
+}
+.password-toggle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.password-toggle:hover,
+.password-toggle:focus-visible {
+  color: var(--text-primary);
 }
 .status-dot {
   height: 7px;
@@ -1420,6 +1442,14 @@ dialog::backdrop {
   }
   .staff-trigger svg {
     display: none;
+  }
+}
+@media (max-width: 355px) {
+  .navbar-inner {
+    margin-inline: 12px;
+  }
+  .navbar-logo img {
+    max-width: 76px;
   }
 }
 .attendance-stage, .live-code {

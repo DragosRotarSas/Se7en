@@ -1,16 +1,21 @@
 "use client";
 
-import { ArrowUpRight, FileDown, QrCode, ScanLine, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, CalendarCog, FileDown, QrCode, ScanLine, ShieldCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { PanelDialog } from "./PanelDialog";
 import { useAccount } from "./Session";
 
-const actions = [
+const staffActions = [
   { label: "scanQr", icon: ScanLine, href: "/staff/scan" },
   { label: "generateQr", icon: QrCode, href: "/staff/qr" },
+];
+
+const coordinatorActions = [
+  ...staffActions,
   { label: "exportEvent", icon: FileDown, href: null },
+  { label: "modifyEvents", icon: CalendarCog, href: null },
 ];
 
 export function StaffMenu() {
@@ -21,6 +26,8 @@ export function StaffMenu() {
   const [open, setOpen] = useState(false);
   if (!user?.isStaff) return null;
 
+  const title = t(user.isCoordinator ? "coordinatorMenu" : "staffMenu");
+  const actions = user.isCoordinator ? coordinatorActions : staffActions;
   const params = new URLSearchParams();
   if (typeof id === "string") params.set("event", id);
   if (locale === "en") params.set("lang", locale);
@@ -30,10 +37,10 @@ export function StaffMenu() {
     <>
       <button className="nav-link staff-trigger" aria-haspopup="dialog"
         onClick={() => setOpen(true)}>
-        <ShieldCheck size={17} aria-hidden /> {t("staffMenu")}
+        <ShieldCheck size={17} aria-hidden /> {title}
       </button>
       {open && (
-        <PanelDialog title={t("staffMenu")} onClose={() => setOpen(false)}>
+        <PanelDialog title={title} onClose={() => setOpen(false)}>
           {actions.map(({ label, icon: Icon, href }) => href ? (
             <a key={label} className="btn btn--primary staff-action" href={href + suffix}
               target="_blank" rel="noopener" onClick={() => setOpen(false)}>

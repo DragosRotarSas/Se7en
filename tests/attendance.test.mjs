@@ -50,14 +50,25 @@ test("QR attendance, staff scope and points", async t => {
     return data.sessionToken;
   }
   const staff = await account("staff");
+  const coordinator = await account("coordinator");
   const participant = await account("participant");
   await db.query(`INSERT INTO "UserRole" ("userId",role,branch)
     SELECT id,'STAFF_EVENIMENT','BUCURESTI' FROM "User" WHERE name='staff'`);
+  await db.query(`INSERT INTO "UserRole" ("userId",role,branch)
+    SELECT id,'COORDONATOR_FILIALA','BUCURESTI' FROM "User" WHERE name='coordinator'`);
   await db.query(`UPDATE "Event" SET points=17, starts_at=now()+interval '1 day';
     INSERT INTO "Event" (title,description,starts_at,venue,thumbnail,branch)
     VALUES ('Other','Test',now(),'Test','','PITESTI')`);
-  assert.equal((await api("account", staff)).isStaff, true);
-  assert.equal((await api("account", participant)).isStaff, false);
+  for (const [session, staffAccess, coordinatorAccess] of [
+    [participant, false, false], [staff, true, false], [coordinator, true, true],
+  ]) {
+    const profile = await api("account", session);
+    assert.equal(profile.isStaff, staffAccess);
+    assert.equal(profile.isCoordinator, coordinatorAccess);
+  }
+  assert.deepEqual((await api("staff/qr", coordinator)).map(e => e.id), [1]);
+  await api("staff/qr", coordinator, { eventId: 1 });
+  await api("staff/qr", coordinator, { eventId: 2 }, 403);
   assert.deepEqual((await api("staff/qr", staff)).map(e => e.id), [1]);
   await api("staff/qr", participant, { eventId: 1 }, 403);
   await api("staff/qr", staff, { eventId: 2 }, 403);
@@ -95,6 +106,7 @@ test("QR attendance, staff scope and points", async t => {
   const scanTicket = (session, token, status, eventId) =>
     api("staff/scan", session, { token, eventId }, status);
   assert.equal((await scanTicket(staff, existing.orbit, 409)).error, "checkedIn");
+  assert.equal((await scanTicket(coordinator, existing.orbit, 409)).error, "checkedIn");
   const guestTicket = await api("events/1/registrations", null, {
     mode: "signup", name: "Guest", email: "guest@example.invalid", password: randomBytes(16).toString("hex"),
   }, 201);

@@ -2,7 +2,8 @@ import type { PoolClient } from "pg";
 import { Problem } from "./api";
 import { database } from "./rospin-db";
 
-export const staffRoles = ["STAFF_EVENIMENT", "ADMIN"];
+export const coordinatorRoles = ["COORDONATOR_FILIALA", "ADMIN"];
+export const staffRoles = ["STAFF_EVENIMENT", ...coordinatorRoles];
 
 export type StaffEvent = { id: number; title: string; startsAt: string; venue: string };
 

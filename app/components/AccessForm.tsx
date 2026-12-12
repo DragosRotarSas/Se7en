@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
+import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
 import { api, ErrorMessage } from "./Session";
 
@@ -15,7 +16,7 @@ function ContactFields({ includeName = true, busy, onEmailEdit }: {
       {includeName && (
         <label className="form-field">
           <span className="form-label">{t("fullName")}</span>
-          <input className="form-input" autoComplete="name" name="name"
+          <input className="form-input" autoComplete="name" name="name" autoFocus
             required maxLength={120} placeholder={t("namePlaceholder")} />
         </label>
       )}
@@ -31,14 +32,26 @@ function ContactFields({ includeName = true, busy, onEmailEdit }: {
 
 function PasswordField({ creating = false }: { creating?: boolean }) {
   const t = useTranslations();
+  const id = useId();
+  const [visible, setVisible] = useState(false);
+  const Icon = visible ? EyeOff : Eye;
   return (
-    <label className="form-field">
-      <span className="form-label">{t("password")}</span>
-      <input className="form-input" name="password" type="password" required
-        minLength={creating ? 8 : undefined}
-        autoComplete={creating ? "new-password" : "current-password"} />
+    <div className="form-field">
+      <label className="form-label" htmlFor={id}>{t("password")}</label>
+      <div className="password-field">
+        <input id={id} className="form-input" name="password" required
+          type={visible ? "text" : "password"} autoFocus={!creating}
+          autoCapitalize="none" spellCheck={false} minLength={creating ? 8 : undefined}
+          autoComplete={creating ? "new-password" : "current-password"} />
+        <button type="button" className="password-toggle" aria-controls={id}
+          aria-label={t(visible ? "hidePassword" : "showPassword")}
+          onMouseDown={event => event.preventDefault()}
+          onClick={() => setVisible(value => !value)}>
+          <Icon size={18} aria-hidden />
+        </button>
+      </div>
       {creating && <small>{t("errors.passwordLength")}</small>}
-    </label>
+    </div>
   );
 }
 

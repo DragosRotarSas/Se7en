@@ -1,9 +1,9 @@
 "use client";
 import { rememberCover } from "./coverTransition";
 import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
+import { useLocale } from "next-intl";
 import { CalendarDays, MapPin } from "lucide-react";
-import { Cover, DateTile, Capacity } from "./EventParts";
+import { Cover, DateTile, Capacity, EventPoints } from "./EventParts";
 import type { CardEvent } from "../events";
 
 export function EventGrid({ events }: { events: CardEvent[] }) {
@@ -16,7 +16,6 @@ export function EventGrid({ events }: { events: CardEvent[] }) {
 }
 
 function EventCard({ event: e, ro }: { event: CardEvent; ro: boolean }) {
-  const t = useTranslations();
   const date = new Date(e.startsAt);
   const format = (opts: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(ro ? "ro-RO" : "en-GB", {
@@ -33,13 +32,6 @@ function EventCard({ event: e, ro }: { event: CardEvent; ro: boolean }) {
       <div id={`card-cover-${e.id}`} className="event-card-media">
         <Cover src={e.thumbnail} compact />
         <div className="event-card-media-overlay" />
-        <div className="event-card-badges-top">
-          {typeof e.points === "number" && (
-            <span className="pill pill--points">
-              +{e.points} {t("points")}
-            </span>
-          )}
-        </div>
       </div>
       <div className="event-card-body">
         <div className="event-card-head">
@@ -56,11 +48,12 @@ function EventCard({ event: e, ro }: { event: CardEvent; ro: boolean }) {
               <div className="event-card-meta-row">
                 <MapPin size={14} aria-hidden />
                 <span>{e.venue}</span>
+                <EventPoints points={e.points} />
               </div>
             </div>
           </div>
         </div>
-        <Capacity event={e} />{" "}
+        <Capacity event={e} />
       </div>
     </Link>
   );

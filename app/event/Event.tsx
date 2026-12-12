@@ -3,7 +3,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ExternalLink, MapPin, Share2 } from "lucide-react";
 import { useLanguage } from "../components/Site";
-import { branches, Cover, DateTile } from "../components/EventParts";
+import { branches, Cover, DateTile, EventPoints } from "../components/EventParts";
 import type { EventInfo } from "../events";
 import Registration from "./registration";
 import { AddToCalendar } from "./add-to-calendar";
@@ -98,14 +98,7 @@ export default function Event({ event: e }: { event: EventInfo }) {
                   · {t("bucharestTime")}
                 </span>
               </time>
-              {typeof e.points === "number" && (
-                <span
-                  className="pill pill--points info-row-points"
-                  title={t("attendancePoints")}
-                >
-                  +{e.points} {t("pointsShort")}
-                </span>
-              )}
+              <EventPoints points={e.points} compact />
             </div>
             <a className="info-row" href={map} target="_blank" rel="noreferrer">
               <span className="info-icon-box">

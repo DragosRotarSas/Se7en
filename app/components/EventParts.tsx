@@ -55,6 +55,19 @@ export function DateTile({ startsAt }: { startsAt: string }) {
     </div>
   );
 }
+export function EventPoints({ points, compact = false }: {
+  points: CardEvent["points"];
+  compact?: boolean;
+}) {
+  const t = useTranslations();
+  if (typeof points !== "number") return null;
+  return (
+    <span className="pill pill--points" title={t("attendancePoints")}>
+      +{points} {t(compact ? "pointsShort" : "points")}
+    </span>
+  );
+}
+
 export function Capacity({
   event: e,
   waiting,
