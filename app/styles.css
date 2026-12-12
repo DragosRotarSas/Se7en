@@ -236,7 +236,6 @@ img {
 
 .pill--neutral {
   background: rgba(10, 11, 13, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.12);
   color: var(--text-primary);
 }
 
@@ -245,19 +244,16 @@ img {
   flex-shrink: 0;
   white-space: nowrap;
   background: rgba(10, 11, 13, 0.8);
-  border: 1px solid rgba(229, 190, 59, 0.35);
   color: var(--rospin-yellow);
 }
 
 .pill--registered {
   background: rgba(10, 11, 13, 0.82);
-  border: 1px solid rgba(94, 194, 135, 0.4);
   color: var(--rospin-green);
 }
 
 .pill--waitlist {
   background: rgba(10, 11, 13, 0.82);
-  border: 1px solid rgba(217, 107, 67, 0.42);
   color: #eb9d7e;
 }
 .date-tile {
@@ -702,7 +698,9 @@ dialog::backdrop {
 .detail-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
-  grid-template-rows: auto auto;
+  /* Only the second row grows when the left column is taller, so the right
+     column always starts level with the cover. */
+  grid-template-rows: auto 1fr;
   gap: 0 32px;
   align-items: start;
 }
@@ -872,6 +870,29 @@ dialog::backdrop {
   font-size: 0.82rem;
   color: var(--text-secondary);
 }
+/* Date and place card under the event cover. The calendar tile matches the
+   46px location icon box. */
+.event-info-card {
+  padding: 16px 18px;
+}
+.event-info-card .date-tile {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+}
+.event-info-card .date-tile-month {
+  font-size: 0.58rem;
+  padding: 2px 4px 1px;
+  line-height: 1.3;
+}
+.event-info-card .date-tile-day {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 0.95rem;
+  line-height: 1;
+}
 /* Attendance points sit at the right end of the date row. */
 .info-row .pill--points {
   font-size: 0.8rem;
@@ -880,7 +901,7 @@ dialog::backdrop {
 .register-card {
   border-radius: var(--radius-lg);
   background: var(--bg-elevated);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-subtle);
   padding: 20px;
   display: flex;
   flex-direction: column;
@@ -929,13 +950,6 @@ dialog::backdrop {
   flex-direction: column;
   gap: 5px;
   background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-}
-.status-box--registered {
-  border-color: rgba(94, 194, 135, 0.35);
-}
-.status-box--waitlisted {
-  border-color: rgba(217, 107, 67, 0.38);
 }
 .status-box-title {
   font-size: 0.84rem;
@@ -1167,7 +1181,7 @@ dialog::backdrop {
 .form-input:focus-visible {
   outline: 2px solid var(--rospin-cyan);
 }
-/* One column: title, cover, sidebar, then the description and agenda. */
+/* One column: title, cover, date and place, sidebar, then the description and agenda. */
 @media (max-width: 920px) {
   .detail-left,
   .detail-left-body {
@@ -1183,8 +1197,11 @@ dialog::backdrop {
   .detail-cover-stage {
     grid-row: 2;
   }
+  .event-info-card {
+    grid-row: 3;
+  }
   .detail-sidebar {
-    grid-area: 3 / 1;
+    grid-area: 4 / 1;
   }
   .form-input {
     font-size: 16px;

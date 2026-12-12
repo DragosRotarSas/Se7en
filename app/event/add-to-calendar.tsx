@@ -40,8 +40,8 @@ export function AddToCalendar({ event }: { event: EventInfo }) {
   const [open, setOpen] = useState(false);
   const [up, setUp] = useState(false);
   const { title, startsAt, venue, description } = event;
-  // The current Event schema stores only the start. Calendar entries reserve one hour.
-  const end = new Date(Date.parse(startsAt) + 3600000).toISOString();
+  // Calendar entries last as long as the event.
+  const end = new Date(Date.parse(startsAt) + event.duration * 3600000).toISOString();
   const google = new URLSearchParams({
     action: "TEMPLATE",
     text: title,
@@ -155,7 +155,6 @@ export function AddToCalendar({ event }: { event: EventInfo }) {
             <Mail aria-hidden="true" size={17} />
             {t("outlook")}
           </a>
-          <div className="waitlist-hint">{t("calendarDuration")}</div>
         </div>
       )}
     </div>

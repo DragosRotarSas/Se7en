@@ -68,3 +68,6 @@ FOR EACH ROW WHEN (OLD.status='REGISTERED' AND NEW.status='CANCELLED')
 EXECUTE FUNCTION release_event_seat();
 CREATE OR REPLACE TRIGGER capacity_increased AFTER UPDATE OF capacity ON "Event"
 FOR EACH ROW WHEN (NEW.capacity>OLD.capacity) EXECUTE FUNCTION release_event_seat();
+
+-- How long the event lasts, in hours (shown on the event page and used for calendar entries).
+ALTER TABLE "Event" ADD COLUMN IF NOT EXISTS duration numeric(4,1) NOT NULL DEFAULT 1 CHECK (duration > 0);

@@ -59,6 +59,47 @@ export default function Event({ event: e }: { event: EventInfo }) {
             >
               <Cover src={e.thumbnail} />
             </div>
+            {/* Date and place, together under the cover. */}
+            <article className="detail-section-card event-info-card">
+              <div className="info-list">
+                <div className="info-row">
+                  <DateTile startsAt={e.startsAt} />
+                  <time dateTime={e.startsAt}>
+                    <span className="info-row-primary">
+                      {date.toLocaleDateString(locale, {
+                        ...zone,
+                        dateStyle: "full",
+                      })}
+                    </span>
+                    <br />
+                    <span className="info-row-secondary">
+                      {date.toLocaleTimeString(locale, {
+                        ...zone,
+                        timeStyle: "short",
+                      })}{" "}
+                      (RO) · {t("durationHours", { count: e.duration })}
+                    </span>
+                  </time>
+                  {/* Points sit at the right end of the date row. */}
+                  <span style={{ marginLeft: "auto", flexShrink: 0 }}>
+                    <EventPoints points={e.points} compact />
+                  </span>
+                </div>
+                <a className="info-row" href={map} target="_blank" rel="noreferrer">
+                  <span className="info-icon-box">
+                    <MapPin aria-hidden="true" size={21} />
+                  </span>
+                  <div>
+                    <div className="info-row-primary">
+                      {e.branch ? city + ", " + t("romania") : e.venue}
+                    </div>
+                    {e.branch && (
+                      <div className="info-row-secondary">{e.venue}</div>
+                    )}
+                  </div>
+                </a>
+              </div>
+            </article>
             <article className="detail-section-card">
               <h2 className="detail-section-title">{t("aboutTheEvent")}</h2>
               <p className="detail-description-text">{e.description}</p>
@@ -79,41 +120,6 @@ export default function Event({ event: e }: { event: EventInfo }) {
           </div>
         </div>
         <aside className="detail-sidebar">
-          <div className="info-list">
-            <div className="info-row">
-              <DateTile startsAt={e.startsAt} />
-              <time dateTime={e.startsAt}>
-                <span className="info-row-primary">
-                  {date.toLocaleDateString(locale, {
-                    ...zone,
-                    dateStyle: "full",
-                  })}
-                </span>
-                <br />
-                <span className="info-row-secondary">
-                  {date.toLocaleTimeString(locale, {
-                    ...zone,
-                    timeStyle: "short",
-                  })}{" "}
-                  · {t("bucharestTime")}
-                </span>
-              </time>
-              <EventPoints points={e.points} compact />
-            </div>
-            <a className="info-row" href={map} target="_blank" rel="noreferrer">
-              <span className="info-icon-box">
-                <MapPin aria-hidden="true" size={21} />
-              </span>
-              <div>
-                <div className="info-row-primary">
-                  {e.branch ? city + ", " + t("romania") : e.venue}
-                </div>
-                {e.branch && (
-                  <div className="info-row-secondary">{e.venue}</div>
-                )}
-              </div>
-            </a>
-          </div>
           <Registration event={e} />
           <div className="map-card">
             <div className="map-card-head">
