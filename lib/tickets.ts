@@ -13,7 +13,7 @@ function key(name: string) {
   return Buffer.from(value, "hex");
 }
 
-type Event = { id: number; points: number; capacity: number; branch: string | null; starts_at: Date; open: boolean };
+type Event = { id: number; points: number; capacity: number; branch: string | null; starts_at: Date; open: boolean; duration: number | string };
 type Signup = { id: string; userId: string; status: "REGISTERED" | "WAITLISTED" | "CANCELLED" };
 type Data = Record<string, unknown>;
 async function audit(db: PoolClient, action: string, id: string, actor: string | null = null) {
@@ -50,9 +50,12 @@ function verifyLegacyTicket(token: string, eventId: number, signingKey: Buffer):
 
 // Orbit carries the registration UUID and a 128-bit authentication tag.
 // The event and expiry are bound to the code without adding extra rings.
-type TicketEvent = Pick<Event, "id" | "starts_at">;
+type TicketEvent = Pick<Event, "id" | "starts_at" | "duration">;
+// Tickets stay valid until 2 days after the event ends (start + duration).
+// app/events.ts marks the event as past at the same moment.
 function expires(event: TicketEvent) {
-  return Math.floor(event.starts_at.getTime()/1000) + 12 * 3600;
+  return Math.floor(event.starts_at.getTime()/1000)
+    + Math.round(Number(event.duration) * 3600) + 2 * 86400;
 }
 
 function orbitTag(event: TicketEvent, id: Buffer, signingKey: Buffer) {
@@ -172,8 +175,8 @@ export async function handle(request: Request, id: string, action: Action) {
     }
     if (action === "status") {
       const user = await currentUser(request);
-      const { rows: [row] } = await database().query<Signup & { starts_at: Date; scanned: boolean }>(
-        `SELECT r.id,r.status,e.starts_at,c.id IS NOT NULL AS scanned
+      const { rows: [row] } = await database().query<Signup & { starts_at: Date; duration: number; scanned: boolean }>(
+        `SELECT r.id,r.status,e.starts_at,e.duration::float8 AS duration,c.id IS NOT NULL AS scanned
          FROM "Event" e
          LEFT JOIN "Registration" r ON r."eventId"=e.id AND r."userId"=$2 AND r.status <> 'CANCELLED'
          LEFT JOIN "CheckIn" c ON c."eventId"=e.id AND c."userId"=$2
@@ -182,7 +185,7 @@ export async function handle(request: Request, id: string, action: Action) {
       );
       if (row?.scanned) return json({ status: "CHECKED_IN", orbit: null, scanned: true });
       if (!row && request.method === "PATCH") throw new Problem("reservationNotFound", 404);
-      return json(row ? ticket({ id: Number(id), starts_at: row.starts_at }, row) : null);
+      return json(row ? ticket({ id: Number(id), starts_at: row.starts_at, duration: row.duration }, row) : null);
     }
     const data = await readBody(request);
     const guest = action === "create" && !request.headers.has("authorization");

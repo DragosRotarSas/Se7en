@@ -19,6 +19,8 @@ export default function Event({ event: e }: { event: EventInfo }) {
   const { ro } = useLanguage();
 
   const [copied, setCopied] = useState(false);
+  // Two days after the event ends: show only its information.
+  const past = e.past;
   // The cover photo first, then the event's other photos, without repeats.
   const photos = [e.thumbnail, ...e.images].filter(
     (src, i, all) => src && all.indexOf(src) === i,
@@ -48,7 +50,11 @@ export default function Event({ event: e }: { event: EventInfo }) {
     }
   }
   return (
-    <div className={"detail-page" + (entering ? " page-enter" : "")}>
+    <div
+      className={
+        "detail-page" + (entering ? " page-enter" : "") + (past ? " detail-page--past" : "")
+      }
+    >
       <div className="detail-grid">
         {/* Invisible copy that sizes the first grid row, so the sidebar starts under the
             title while the real title rides along in the sticky left column. */}
@@ -86,9 +92,11 @@ export default function Event({ event: e }: { event: EventInfo }) {
                     </span>
                   </time>
                   {/* Points sit at the right end of the date row. */}
-                  <span style={{ marginLeft: "auto", flexShrink: 0 }}>
-                    <EventPoints points={e.points} compact />
-                  </span>
+                  {!past && (
+                    <span style={{ marginLeft: "auto", flexShrink: 0 }}>
+                      <EventPoints points={e.points} compact />
+                    </span>
+                  )}
                 </div>
                 <a className="info-row" href={map} target="_blank" rel="noreferrer">
                   <span className="info-icon-box">
@@ -125,7 +133,8 @@ export default function Event({ event: e }: { event: EventInfo }) {
           </div>
         </div>
         <aside className="detail-sidebar">
-          <Registration event={e} />
+          {/* Past events: no spots, registration, status or ticket. */}
+          {!past && <Registration event={e} />}
           <div className="map-card">
             <div className="map-card-head">
               <h3>{t("location")}</h3>
@@ -151,8 +160,8 @@ export default function Event({ event: e }: { event: EventInfo }) {
               <span className="map-address-caption">{e.venue}</span>
             </a>
           </div>
-          <div className="event-action-row">
-            <AddToCalendar event={e} />
+          <div className={"event-action-row" + (past ? " event-action-row--single" : "")}>
+            {!past && <AddToCalendar event={e} />}
             <button className="btn btn--ghost" onClick={share}>
               <Share2 aria-hidden="true" size={17} />
               {copied ? t("linkCopied") : t("share")}

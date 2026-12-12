@@ -32,3 +32,20 @@ INSERT INTO "UserRole" ("userId",role,branch) SELECT id,'STAFF_EVENIMENT','BUCUR
 -- Demo gallery: the first demo event gets the other two photos.
 UPDATE "Event" SET images = ARRAY['/images/photo2.jpg','/images/photo3.jpg']
 WHERE thumbnail = '/images/photo1.jpg' AND images = '{}';
+
+-- Two more demo events, added once each (matched by title): one upcoming in
+-- Cluj-Napoca with a photo gallery, and one past event in Timișoara.
+INSERT INTO "Event" (title, description, starts_at, venue, thumbnail, branch, capacity, points, duration, images)
+SELECT v.title, v.description, v.starts_at::timestamptz, v.venue, v.thumbnail, v.branch::"Branch",
+       v.capacity, v.points, v.duration, v.images
+FROM (VALUES
+  ('Rocket Propulsion Workshop',
+   'Build and test a small water rocket, then learn how real engines turn fuel into thrust.',
+   '2027-05-22 10:00 Europe/Bucharest', 'Cluj-Napoca · Universitatea Tehnică, Sala 204',
+   '/images/photo2.jpg', 'CLUJ_NAPOCA', 25, 15, 3.0, ARRAY['/images/photo3.jpg','/images/photo1.jpg']),
+  ('Night Sky Observation',
+   'An evening at the telescope: planets, star clusters and how to find your way around the sky.',
+   '2026-10-10 20:00 Europe/Bucharest', 'Timișoara · Observatorul Astronomic',
+   '/images/photo3.jpg', 'TIMISOARA', 40, 10, 2.0, ARRAY[]::text[])
+) AS v(title, description, starts_at, venue, thumbnail, branch, capacity, points, duration, images)
+WHERE NOT EXISTS (SELECT 1 FROM "Event" e WHERE e.title = v.title);

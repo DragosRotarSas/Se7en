@@ -63,7 +63,7 @@ export function EventPoints({ points, compact = false }: {
   if (typeof points !== "number") return null;
   return (
     <span className="pill pill--points" title={t("attendancePoints")}>
-      +{points} {t(compact ? "pointsShort" : "points")}
+      {points} {t(compact ? "pointsShort" : "points")}
     </span>
   );
 }

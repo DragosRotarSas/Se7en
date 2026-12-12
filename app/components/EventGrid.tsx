@@ -26,7 +26,7 @@ function EventCard({ event: e, ro }: { event: CardEvent; ro: boolean }) {
     }).format(date);
   return (
     <Link
-      className="event-card"
+      className={"event-card" + (e.past ? " event-card--past" : "")}
       onNavigate={() => rememberCover(e.id)}
       href={"/event/" + e.id + (ro ? "" : "?lang=en")}
       aria-label={e.title}
@@ -51,16 +51,19 @@ function EventCard({ event: e, ro }: { event: CardEvent; ro: boolean }) {
                 <MapPin size={14} aria-hidden />
                 <span>{e.venue}</span>
               </div>
-              {/* Spots under the date and place; points at the end of this last line. */}
-              <div className="event-card-meta-row">
-                <Users size={14} aria-hidden />
-                <span>
-                  {e.open
-                    ? t("spotsLeft", { count: free, total: e.capacity })
-                    : t("spotsTaken", { count: e.taken, total: e.capacity })}
-                </span>
-                <EventPoints points={e.points} />
-              </div>
+              {/* Spots under the date and place; points at the end of this last line.
+                  Past events (2 days after they end) show neither. */}
+              {!e.past && (
+                <div className="event-card-meta-row">
+                  <Users size={14} aria-hidden />
+                  <span>
+                    {e.open
+                      ? t("spotsLeft", { count: free, total: e.capacity })
+                      : t("spotsTaken", { count: e.taken, total: e.capacity })}
+                  </span>
+                  <EventPoints points={e.points} />
+                </div>
+              )}
             </div>
           </div>
         </div>

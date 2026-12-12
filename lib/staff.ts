@@ -22,8 +22,8 @@ export async function staffEvents(userId: string) {
 }
 
 export async function requireStaffEvent(db: PoolClient, userId: string, eventId: number, lock = false) {
-  const { rows: [event] } = await db.query<{ id: number; title: string; points: number; starts_at: Date }>(`
-    SELECT e.id, e.title, e.points, e.starts_at FROM "Event" e
+  const { rows: [event] } = await db.query<{ id: number; title: string; points: number; starts_at: Date; duration: number }>(`
+    SELECT e.id, e.title, e.points, e.starts_at, e.duration::float8 AS duration FROM "Event" e
     WHERE e.id=$3 AND ${staffAccess} ${lock ? "FOR UPDATE" : ""}`, [userId, staffRoles, eventId]);
   if (!event) throw new Problem("staffDenied", 403);
   return event;

@@ -3,7 +3,13 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
 let origin:
-  | { id: number; rect: DOMRect; image: HTMLImageElement; time: number }
+  | {
+      id: number;
+      rect: DOMRect;
+      image: HTMLImageElement;
+      filter: string;
+      time: number;
+    }
   | undefined;
 
 // The first route rendered in this document, and whether the app has moved off it since.
@@ -45,6 +51,8 @@ export function rememberCover(id: number) {
     id,
     rect: card.getBoundingClientRect(),
     image: copy,
+    // The card's own filter (black and white for past events) stays with the photo in flight.
+    filter: getComputedStyle(card).filter,
     time: performance.now(),
   };
 }
@@ -62,7 +70,7 @@ export function useCoverTransition(id: number) {
     if (!cover || !target || !start || !start.image.animate) return;
     if (origin === start) origin = undefined;
 
-    const { image, rect: from } = start;
+    const { image, rect: from, filter } = start;
     let animation: Animation | undefined;
     let timeout: number | undefined;
     const finish = () => {
@@ -94,6 +102,7 @@ export function useCoverTransition(id: number) {
         pointerEvents: "none",
         zIndex: "59",
         transformOrigin: "top left",
+        filter: filter === "none" ? "" : filter,
       });
       document.body.appendChild(image);
       const radius = getComputedStyle(cover).borderRadius;

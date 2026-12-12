@@ -11,6 +11,10 @@ export type CardEvent = {
   capacity: number;
   taken: number;
   open: boolean;
+  /** Two days after the event ends (start + duration): tickets no longer
+   *  scan and only the event's information is shown. Keep in step with the
+   *  ticket expiry in lib/tickets.ts. */
+  past: boolean;
   attended?: boolean;
   points: number | null;
 };
@@ -27,7 +31,7 @@ export type EventInfo = CardEvent & {
 };
 
 const columns = `e.id,e.title,e.branch,e.venue,e.thumbnail,e.capacity,e.starts_at AS "startsAt",
-        e.starts_at > now() AS open, e.points,
+        e.starts_at > now() AS open, e.starts_at + e.duration * interval '1 hour' + interval '2 days' <= now() AS past, e.points,
         (SELECT count(*)::int FROM "Registration" r
           WHERE r."eventId"=e.id AND r.status='REGISTERED') AS taken`;
 

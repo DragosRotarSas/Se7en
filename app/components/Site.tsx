@@ -47,7 +47,7 @@ function Logo({ ro }: { ro: boolean }) {
   );
 }
 
-export function updateFilter(name: "q" | "branch", value: string) {
+export function updateFilter(name: "q" | "branch" | "when", value: string) {
   const url = new URL(location.href);
   if (value) url.searchParams.set(name, value);
   else url.searchParams.delete(name);
