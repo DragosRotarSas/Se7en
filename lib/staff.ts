@@ -1,0 +1,29 @@
+import type { PoolClient } from "pg";
+import { Problem } from "./api";
+import { database } from "./rospin-db";
+
+export const staffRoles = ["STAFF_EVENIMENT", "ADMIN"];
+
+export type StaffEvent = { id: number; title: string; startsAt: string; venue: string };
+
+const staffAccess = `EXISTS (
+  SELECT 1 FROM "UserRole" r
+  WHERE r."userId"=$1 AND r.role=ANY($2::"Role"[])
+    AND (r.branch IS NULL OR r.branch=e.branch)
+)`;
+
+export async function staffEvents(userId: string) {
+  const { rows } = await database().query<StaffEvent>(`
+    SELECT e.id, e.title, e.starts_at AS "startsAt", e.venue FROM "Event" e
+    WHERE ${staffAccess}
+    ORDER BY abs(extract(epoch FROM e.starts_at - now())), e.id`, [userId, staffRoles]);
+  return rows;
+}
+
+export async function requireStaffEvent(db: PoolClient, userId: string, eventId: number, lock = false) {
+  const { rows: [event] } = await db.query<{ id: number; title: string; points: number; starts_at: Date }>(`
+    SELECT e.id, e.title, e.points, e.starts_at FROM "Event" e
+    WHERE e.id=$3 AND ${staffAccess} ${lock ? "FOR UPDATE" : ""}`, [userId, staffRoles, eventId]);
+  if (!event) throw new Problem("staffDenied", 403);
+  return event;
+}

@@ -6,42 +6,47 @@ import { api, ErrorMessage, useAccount } from "../components/Session";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { EventInfo } from "../events";
-import { QrCode, X } from "lucide-react";
+import OrbitTicket from "./OrbitTicket";
 
 type Pass = {
-  status: "REGISTERED" | "WAITLISTED" | "CANCELLED";
-  qr: string | null;
+  status: "REGISTERED" | "WAITLISTED" | "CANCELLED" | "CHECKED_IN";
+  orbit: string | null;
 };
 export default function Registration({ event: e }: { event: EventInfo }) {
   const router = useRouter();
   const user = useAccount();
   const path = "events/" + e.id + "/registrations";
   const [pass, setPass] = useState<Pass | null>();
+  const [reload, setReload] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const preview = useRef<HTMLDialogElement>(null);
+  // Guests see a single button first; the sign-in form opens when they press it.
+  const [joining, setJoining] = useState(false);
+  const accessForm = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (joining) accessForm.current?.querySelector("input")?.focus();
+  }, [joining]);
   const inFlight = useRef(false);
+  const ticketOpen = useRef(false);
 
   useEffect(() => {
-    if (!user || pass !== undefined) return;
+    if (!user) return;
     let active = true;
     api(path).then(result => {
-      if (!active) return;
+      if (!active || ticketOpen.current || inFlight.current) return;
       if (result?.error) setError(result.error);
-      else setPass(result);
+      else { setPass(result); setError(""); }
     }).catch(() => { if (active) setError("connectionError"); });
     return () => { active = false; };
-  }, [path, user, pass]);
+  }, [path, user, reload]);
 
   const t = useTranslations();
   const full = e.taken >= e.capacity;
   const active = pass && pass.status !== "CANCELLED";
   const waiting = pass?.status === "WAITLISTED";
 
-  const ticket = t("viewQrTicket");
-
-  function showPass({ status, qr }: Pass) {
-    setPass({ status, qr });
+  function showPass({ status, orbit }: Pass) {
+    setPass({ status, orbit });
     setError("");
     router.refresh();
   }
@@ -56,7 +61,7 @@ export default function Registration({ event: e }: { event: EventInfo }) {
       const result = await api(path, method, {});
       if (result.error) {
         setError(result.error);
-        if (result.error === "duplicate") setPass(undefined);
+        if (result.error === "duplicate" || result.error === "checkedIn") setReload(n => n + 1);
         return;
       }
       showPass(result);
@@ -69,6 +74,9 @@ export default function Registration({ event: e }: { event: EventInfo }) {
   }
   if (user === undefined || (user && pass === undefined)) {
     return <div className="register-card" aria-busy={!error}><ErrorMessage code={error} /></div>;
+  }
+  if (pass?.status === "CHECKED_IN") {
+    return <div className="register-card" role="status">{t("attendanceConfirmed")}</div>;
   }
   return (
     <div className="register-card" aria-busy={busy}>
@@ -104,41 +112,17 @@ export default function Registration({ event: e }: { event: EventInfo }) {
             <p className="status-box-desc">
               {waiting
                 ? t("waitlistInstructions")
-                : pass.qr
+                : pass.orbit
                   ? t("admissionInstructions")
                   : t("ticketExpired")}
             </p>
           </div>
           <div className="register-actions">
-            {pass.qr && (
-              <>
-                <button
-                  className="btn btn--primary"
-                  onClick={() => preview.current?.showModal()}
-                >
-                  <QrCode aria-hidden="true" size={17} />
-                  {ticket}
-                </button>
-                <dialog ref={preview} aria-label={ticket}>
-                  <div className="directory pass">
-                    <button
-                      className="nav-link"
-                      onClick={() => preview.current?.close()}
-                    >
-                      {t("close")} <X aria-hidden="true" size={17} />
-                    </button>
-                    <strong>{e.title}</strong>
-                    <img className="qr-white-frame" src={pass.qr} alt="QR" />
-                    <a
-                      className="btn btn--primary"
-                      download={"rospin-" + e.id + ".png"}
-                      href={pass.qr}
-                    >
-                      {t("downloadTicket")}
-                    </a>
-                  </div>
-                </dialog>
-              </>
+            {pass.orbit && (
+              <OrbitTicket code={pass.orbit} path={path} onOpenChange={open => {
+                ticketOpen.current = open;
+                if (!open) setReload(n => n + 1);
+              }} />
             )}
             {waiting && (
               <button
@@ -179,8 +163,19 @@ export default function Registration({ event: e }: { event: EventInfo }) {
               </button>
             </div>
           ) : (
-            <AccessForm path={path} onSuccess={showPass} waitlist={full}
-              submitLabel={full ? t("joinWaitlist") : t("register")} />
+            joining ? (
+              <div ref={accessForm}>
+                <AccessForm path={path} onSuccess={showPass} waitlist={full}
+                  submitLabel={full ? t("joinWaitlist") : t("register")} />
+              </div>
+            ) : (
+              <button
+                className={"btn btn--full " + (full ? "btn--waitlist" : "btn--primary")}
+                onClick={() => setJoining(true)}
+              >
+                {t("participate")}
+              </button>
+            )
           ))}
         </>
       )}

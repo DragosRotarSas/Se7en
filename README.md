@@ -1,18 +1,60 @@
-# Next.js starter
+# ROSPIN events
 
-Use Node.js 24 and npm. From this folder, run
+Use Node.js 24+, npm and PostgreSQL 15+. Create a local database, copy
+`db/local.env.example` to `.env.local` and set `DATABASE_URL` to its connection URL.
+Keep this file out of Git.
 
 ```sh
 npm ci
+node db/local-keys.mjs
+node --env-file=.env.local db/setup.mjs
 npm run dev
 ```
 
-Open http://localhost:3000 and click **Check API**. The client component in
-`app/health-check.tsx` requests `GET /api/health` from `app/api/health/route.ts`.
-The endpoint returns `{"status":"ok"}`.
+Open [the event list](http://localhost:3000). On a new demo installation, add
+`--seed` to the setup command for sample roles. See [EVENTS.md](EVENTS.md) for
+registration, personal tickets and the staff API.
 
-Edit `app/page.tsx` for the homepage, `app/layout.tsx` for shared markup,
-and `app/globals.css` for styles. No environment variables are required.
+## Staff scanning
 
-Run `npm run typecheck` to check types. For production, run `npm run build`
-followed by `npm start`.
+1. Open an event as a participant. Select **Join** to sign up or log in, then
+   open **View Orbit code**. Existing registrations work without signing up again.
+2. On another device or in a separate browser profile, sign in as staff for
+   that branch and choose **Staff Menu → Scan QR** from the event page.
+   On the home page the scanner detects the event from the ticket.
+3. Allow camera access and hold the Orbit pattern steady in the scan window.
+   The participant's ticket displays a confirmation. Repeated scans, including
+   through the other check-in method, give no extra points.
+
+Use localhost or HTTPS for the scanner. Plain HTTP over a LAN can display
+tickets and the projected QR, but the browser will block camera access.
+
+## Online self check-in
+
+1. Sign in with an account that has the `STAFF_EVENIMENT` or `ADMIN` role for
+   the event branch. A role with no branch applies to all branches.
+2. Open the event and choose **Staff Menu → Generate QR**. From the home page,
+   pick an event if several are available. Keep the new tab visible. The standard QR is stationary and refreshes every 30 seconds.
+3. Scan the displayed QR with the phone's camera. The website confirms attendance
+   for the signed-in user. Guests enter their email, then log in or create an account.
+4. Check **My events → Past events** and the profile balance. Scanning again
+   should show that attendance was already recorded and leave the balance unchanged.
+
+The QR uses the generator's origin by default. For a phone on the same local
+network, set `QR_PUBLIC_ORIGIN` to the computer's reachable origin including
+the port, then restart the dev server. Update it if the address changes.
+Sign in on the same origin that the phone will open. Use test accounts on local
+HTTP and HTTPS for deployed sites.
+
+## Checks
+
+```sh
+npm run typecheck
+npm run build
+node --env-file=.env.local --test tests/attendance.test.mjs
+```
+
+The integration test runs the production build on a temporary loopback port.
+It creates and removes a separate PostgreSQL schema, so the local database
+user needs permission to create schemas. It covers staff scope, code expiry,
+walk-ins, duplicate scans, concurrent requests, points and attendance history.

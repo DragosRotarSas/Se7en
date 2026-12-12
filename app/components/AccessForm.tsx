@@ -4,7 +4,11 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { api, ErrorMessage } from "./Session";
 
-function ContactFields({ includeName = true, lockEmail = false }: { includeName?: boolean; lockEmail?: boolean }) {
+function ContactFields({ includeName = true, busy, onEmailEdit }: {
+  includeName?: boolean;
+  busy: boolean;
+  onEmailEdit: (email: string) => void;
+}) {
   const t = useTranslations();
   return (
     <>
@@ -17,8 +21,9 @@ function ContactFields({ includeName = true, lockEmail = false }: { includeName?
       )}
       <label className="form-field">
         <span className="form-label">{t("email")}</span>
-        <input className="form-input" name="email" type="email" autoComplete="email" readOnly={lockEmail}
-          placeholder={t("emailPlaceholder")} required maxLength={254} />
+        <input className="form-input" name="email" type="email" autoComplete="email" readOnly={busy}
+          placeholder={t("emailPlaceholder")} required maxLength={254}
+          onChange={(event) => onEmailEdit(event.target.value)} />
       </label>
     </>
   );
@@ -49,6 +54,7 @@ export function AccessForm<T>({ path = "account", onSuccess, submitLabel, waitli
   const [step, setStep] = useState<"email" | "login" | "signup">("email");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [email, setEmail] = useState("");
   const first = step === "email";
   const creating = step === "signup";
 
@@ -61,9 +67,13 @@ export function AccessForm<T>({ path = "account", onSuccess, submitLabel, waitli
     try {
       const result = await api(first ? "account" : path, "POST", { ...fields, mode: step });
       if (result.error) {
-        if (result.error === "emailTaken") setStep("login");
+        if (result.error === "emailTaken") {
+          setEmail(String(fields.email ?? "").trim());
+          setStep("login");
+        }
         setError(result.error);
       } else if (first) {
+        setEmail(String(fields.email ?? "").trim());
         setStep(result.next);
       } else {
         onSuccess(result);
@@ -82,19 +92,19 @@ export function AccessForm<T>({ path = "account", onSuccess, submitLabel, waitli
           {t(first ? "instructions" : creating ? "eventSignup" : "eventLogin")}
         </p>
       )}
-      <ContactFields includeName={creating} lockEmail={busy || !first} />
+      {/* Editing the email after continuing goes back to the first step. */}
+      <ContactFields includeName={creating} busy={busy} onEmailEdit={(value) => {
+        if (!first && value.trim() !== email) {
+          setStep("email");
+          setError("");
+        }
+      }} />
       {!first && <PasswordField key={step} creating={creating} />}
       <ErrorMessage code={error} />
       <button className={"btn btn--full " + (!first && waitlist ? "btn--waitlist" : "btn--primary")}
         disabled={busy}>
         {first ? t("continue") : submitLabel ?? t(step)}
       </button>
-      {!first && (
-        <button type="button" className="nav-link" disabled={busy}
-          onClick={() => { setStep("email"); setError(""); }}>
-          {t("changeEmail")}
-        </button>
-      )}
     </form>
   );
 }

@@ -2,17 +2,18 @@ import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { Problem } from "./api";
 import type { PoolClient } from "pg";
+import { staffRoles } from "./staff";
 import { database } from "./rospin-db";
 
 const derive = promisify(scrypt);
 const lifetime = 7 * 86400;
-const digest = (token: string) => createHash("sha256").update(token).digest("hex");
+export const digest = (token: string) => createHash("sha256").update(token).digest("hex");
 
 export function field(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-export type Profile = { id: string; name: string; email: string; points: number };
+export type Profile = { id: string; name: string; email: string; points: number; isStaff: boolean };
 
 function sessionHash(request: Request) {
   const header = request.headers.get("authorization") ?? "";
@@ -24,11 +25,18 @@ function sessionHash(request: Request) {
 export async function currentUser(request: Request) {
   const { rows } = await database().query<Profile>(`
     SELECT u.id,u.name,u.email,
+      EXISTS (SELECT 1 FROM "UserRole" r WHERE r."userId"=u.id AND r.role=ANY($2::"Role"[])) AS "isStaff",
       COALESCE((SELECT sum(points) FROM "PointTransaction" WHERE "userId"=u.id),0)::float8 AS points
     FROM "Session" s JOIN "User" u ON u.id=s."userId"
-    WHERE s."tokenHash"=$1 AND s."expiresAt">now()`, [sessionHash(request)]);
+    WHERE s."tokenHash"=$1 AND s."expiresAt">now()`, [sessionHash(request), staffRoles]);
   if (!rows[0]) throw new Problem("sessionExpired", 401);
   return rows[0];
+}
+
+export async function currentStaff(request: Request) {
+  const user = await currentUser(request);
+  if (!user.isStaff) throw new Problem("staffDenied", 403);
+  return user;
 }
 
 export async function startSession(db: PoolClient, userId: string) {

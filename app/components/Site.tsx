@@ -1,4 +1,5 @@
 "use client";
+import { StaffMenu } from "./StaffMenu";
 import { AccountButton } from "./Account";
 import { SessionProvider } from "./Session";
 import { NextIntlClientProvider, useLocale, useTranslations } from "next-intl";
@@ -110,6 +111,7 @@ function Navbar() {
           >
             {t("switchCode")}
           </button>
+          <StaffMenu />
           <AccountButton />
         </nav>
       </div>
@@ -217,6 +219,7 @@ function Footer({ ro }: { ro: boolean }) {
 }
 
 export function Site({ children }: { children: ReactNode }) {
+  const scanner = usePathname() === "/staff/scan";
   const locale = useSearchParams().get("lang") === "en" ? "en" : "ro";
   useEffect(() => {
     const root = document.documentElement;
@@ -232,13 +235,15 @@ export function Site({ children }: { children: ReactNode }) {
       timeZone="Europe/Bucharest"
       messages={messages[locale]}
     >
-      <div className="app-shell" lang={locale}>
-        <SessionProvider>
-          <Navbar />
-          <main className="app-main">{children}</main>
-        </SessionProvider>
-        <Footer ro={locale === "ro"} />
-      </div>
+      <SessionProvider>
+        {scanner ? children : (
+          <div className="app-shell" lang={locale}>
+            <Navbar />
+            <main className="app-main">{children}</main>
+            <Footer ro={locale === "ro"} />
+          </div>
+        )}
+      </SessionProvider>
     </NextIntlClientProvider>
   );
 }

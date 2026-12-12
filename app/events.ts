@@ -11,6 +11,7 @@ export type CardEvent = {
   capacity: number;
   taken: number;
   open: boolean;
+  attended?: boolean;
   points: number | null;
 };
 
@@ -22,7 +23,7 @@ export type EventInfo = CardEvent & {
 };
 
 const columns = `e.id,e.title,e.branch,e.venue,e.thumbnail,e.capacity,e.starts_at AS "startsAt",
-        e.starts_at > now() AS open, to_jsonb(e)->'points' AS points,
+        e.starts_at > now() AS open, e.points,
         (SELECT count(*)::int FROM "Registration" r
           WHERE r."eventId"=e.id AND r.status='REGISTERED') AS taken`;
 
@@ -30,8 +31,9 @@ type DatabaseRow<T> = Omit<T, "startsAt"> & { startsAt: Date };
 
 export async function listEvents(userId?: string): Promise<CardEvent[]> {
   const { rows } = await database().query<DatabaseRow<CardEvent>>(`
- SELECT ${columns} FROM "Event" e
- WHERE $1::uuid IS NULL OR EXISTS (
+ SELECT ${columns}, c.id IS NOT NULL AS attended FROM "Event" e
+ LEFT JOIN "CheckIn" c ON c."eventId"=e.id AND c."userId"=$1::uuid
+ WHERE $1 IS NULL OR c.id IS NOT NULL OR EXISTS (
    SELECT 1 FROM "Registration" mine
    WHERE mine."eventId"=e.id AND mine."userId"=$1 AND mine.status <> 'CANCELLED'
  )

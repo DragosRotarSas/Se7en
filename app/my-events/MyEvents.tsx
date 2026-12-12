@@ -10,7 +10,7 @@ export default function MyEvents({ events }: { events: CardEvent[] }) {
     <div className="scrolling-div">
       <div className="events-hero-inner"><h1 className="events-title">{t("myEvents")}</h1></div>
       {(["upcoming", "past"] as const).map(period => {
-        const items = events.filter(event => event.open === (period === "upcoming"));
+        const items = events.filter(event => (event.open && !event.attended) === (period === "upcoming"));
         return (
           <section key={period} className="events-grid-section">
             <h2 className="detail-section-title">{t(period)}</h2>

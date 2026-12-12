@@ -14,13 +14,13 @@ export function ErrorMessage({ code }: { code: string }) {
   return <div role="alert">{t(t.has(code) ? code : "requestFailed")}</div>;
 }
 
-export async function api(path: string, method = "GET", data?: object) {
+export async function api(path: string, method = "GET", data?: object, signal?: AbortSignal) {
   const token = localStorage.getItem(storageKey);
   const headers = new Headers();
   if (token) headers.set("Authorization", "Bearer " + token);
   if (data) headers.set("Content-Type", "application/json");
   const response = await fetch("/api/" + path, {
-    method, headers, credentials: "omit", cache: "no-store",
+    method, headers, signal, credentials: "omit", cache: "no-store",
     body: data ? JSON.stringify(data) : undefined,
   });
   const result = await response.json();
@@ -30,9 +30,13 @@ export async function api(path: string, method = "GET", data?: object) {
   }
   if (response.ok && result?.sessionToken) {
     localStorage.setItem(storageKey, result.sessionToken);
-    window.dispatchEvent(new Event("rospin-login"));
+    refreshAccount();
   }
   return result;
+}
+
+export function refreshAccount() {
+  window.dispatchEvent(new Event("rospin-refresh"));
 }
 
 export function clearSession() {
@@ -45,22 +49,30 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    let revision = 0;
     function refresh() {
+      const current = ++revision;
       if (!localStorage.getItem(storageKey)) return setUser(null);
       api("account").then(result => {
-        if (result.error) setError(result.error);
-        else setUser(result);
-      }).catch(() => setError("connectionError"));
+        if (current !== revision) return;
+        setError(result.error || "");
+        if (!result.error) setUser(result);
+      }).catch(() => {
+        if (current === revision) setError("connectionError");
+      });
     }
     function sync(event: StorageEvent) {
       if (!event.key || event.key === storageKey) window.location.reload();
     }
     refresh();
-    window.addEventListener("rospin-login", refresh);
+    window.addEventListener("rospin-refresh", refresh);
     window.addEventListener("storage", sync);
+    window.addEventListener("focus", refresh);
     return () => {
-      window.removeEventListener("rospin-login", refresh);
+      revision++;
+      window.removeEventListener("rospin-refresh", refresh);
       window.removeEventListener("storage", sync);
+      window.removeEventListener("focus", refresh);
     };
   }, []);
 

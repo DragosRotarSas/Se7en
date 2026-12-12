@@ -1,17 +1,17 @@
 "use client";
 
-import { CircleUserRound, CalendarDays, LogOut, X } from "lucide-react";
+import { CircleUserRound, CalendarDays, LogOut } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { api, clearSession, ErrorMessage, useAccount } from "./Session";
 
+import { PanelDialog } from "./PanelDialog";
 import { AccessForm } from "./AccessForm";
 
 export function AccountButton() {
   const user = useAccount();
   const t = useTranslations();
   const locale = useLocale();
-  const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -32,19 +32,14 @@ export function AccountButton() {
   return (
     <>
       <button className="nav-link account-trigger" disabled={user === undefined} aria-haspopup="dialog"
-        aria-label={t(user ? "profile" : "login")} onClick={() => { setOpen(true); dialog.current?.showModal(); }}>
+        aria-label={t(user ? "profile" : "login")} onClick={() => setOpen(true)}>
         {user ? <CircleUserRound size={25} aria-hidden /> : t("login")}
       </button>
-      <dialog ref={dialog} aria-labelledby="account-title" onClose={() => {
-        setError("");
-        setOpen(false);
-      }}>
-        <div className="register-form account-panel">
-          <div className="account-heading">
-            <h2 id="account-title">{user ? user.name : t("accountAccess")}</h2>
-            <button type="button" className="nav-link" aria-label={t("close")}
-              onClick={() => dialog.current?.close()}><X size={18} /></button>
-          </div>
+      {open && (
+        <PanelDialog title={user ? user.name : t("accountAccess")} onClose={() => {
+          setError("");
+          setOpen(false);
+        }}>
           {user ? (
             <>
               <div className="points-highlight-row">
@@ -60,11 +55,11 @@ export function AccountButton() {
                 <LogOut size={17} /> {t("logout")}
               </button>
             </>
-          ) : open && (
-            <AccessForm onSuccess={() => dialog.current?.close()} />
+          ) : (
+            <AccessForm onSuccess={() => setOpen(false)} />
           )}
-        </div>
-      </dialog>
+        </PanelDialog>
+      )}
     </>
   );
 }
