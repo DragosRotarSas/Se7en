@@ -65,8 +65,9 @@ function FeedbackForm({ eventId, initial, onSaved, children }: {
 }
 
 /**
- * Asks once, site-wide, about the latest attended event that has ended (or is about to).
- * Closing it without answering is remembered, so it doesn't come back.
+ * Site-wide prompt for attended events that have ended (or are about to). Shows the most
+ * recent one; once it is answered or closed, the next one (if any) follows right away.
+ * Closing without answering is remembered, so that event isn't asked about again.
  */
 export function FeedbackPrompt() {
   const t = useTranslations();
@@ -74,23 +75,28 @@ export function FeedbackPrompt() {
   const path = usePathname();
   const [pending, setPending] = useState<{ eventId: number; title: string } | null>(null);
   const [sent, setSent] = useState(false);
-  const shown = useRef(0);
+  const check = useRef<() => void>(() => {});
 
   useEffect(() => {
     if (!user) return setPending(null);
     let cancelled = false;
-    function check() {
-      if (document.visibilityState !== "visible" || shown.current) return;
+    let asking = false;
+    check.current = () => {
+      if (cancelled || asking || document.visibilityState !== "visible") return;
+      asking = true;
       api("feedback").then((result) => {
-        if (!cancelled && result?.pending && !shown.current) setPending(result.pending);
-      }, () => {});
-    }
-    check();
+        if (!cancelled) setPending((current) => current ?? result?.pending ?? null);
+      }, () => {}).finally(() => {
+        asking = false;
+      });
+    };
+    const onVisible = () => check.current();
+    check.current();
     // Also ask when someone comes back to a tab left open during the event.
-    document.addEventListener("visibilitychange", check);
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       cancelled = true;
-      document.removeEventListener("visibilitychange", check);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [user]);
 
@@ -101,20 +107,20 @@ export function FeedbackPrompt() {
   }, [ownPage]);
 
   // Not over the scanner or check-in flow.
-  const hidden = !pending || ownPage || path.startsWith("/staff") || path.startsWith("/check-in");
-  useEffect(() => {
-    if (!hidden && pending) shown.current = pending.eventId;
-  }, [hidden, pending]);
-  if (hidden) return null;
+  if (!pending || ownPage || path.startsWith("/staff") || path.startsWith("/check-in")) return null;
 
-  function close() {
-    if (!sent && pending) api("feedback", "POST", { eventId: pending.eventId, skip: true });
+  async function close() {
+    const event = pending;
     setPending(null);
     setSent(false);
+    if (!sent && event) await api("feedback", "POST", { eventId: event.eventId, skip: true }).catch(() => {});
+    // Then the next event waiting for feedback, if there is one.
+    check.current();
   }
 
   return (
-    <PanelDialog title={sent ? t("feedbackThanks") : t("feedbackTitle", { title: pending.title })}
+    <PanelDialog key={pending.eventId}
+      title={sent ? t("feedbackThanks") : t("feedbackTitle", { title: pending.title })}
       onClose={close}>
       {sent ? (
         <p className="feedback-note">{t("feedbackThanksText")}</p>

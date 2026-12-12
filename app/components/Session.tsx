@@ -23,6 +23,9 @@ export async function api(path: string, method = "GET", data?: object, signal?: 
     method, headers, signal, credentials: "omit", cache: "no-store",
     body: data ? JSON.stringify(data) : undefined,
   });
+  // Files (like the attendance CSV) come back as a Blob; everything else, errors included, is JSON.
+  const type = response.headers.get("content-type") ?? "";
+  if (response.ok && !type.includes("application/json")) return response.blob();
   const result = await response.json();
   if (!response.ok && typeof result?.error !== "string") return { error: "requestFailed" };
   if (result?.error === "sessionExpired" && token === localStorage.getItem(storageKey)) {
