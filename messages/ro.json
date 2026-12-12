@@ -121,7 +121,8 @@
     "invalidCredentials": "Email sau parolă incorectă.",
     "sessionExpired": "Te rugăm să te autentifici din nou.",
     "invalidEmail": "Introdu o adresă de email validă.",
-    "expiredCode": "Codul este invalid sau a expirat. Scanează din nou codul de pe ecran."
+    "expiredCode": "Codul este invalid sau a expirat. Scanează din nou codul de pe ecran.",
+    "feedbackClosed": "Nu mai poți lăsa o părere pentru acest eveniment."
   },
   "accountAccess": "Autentificare sau cont nou",
   "continue": "Continuă",
@@ -168,5 +169,17 @@
     "download": "Descarcă CSV",
     "preparing": "Se pregătește fișierul…",
     "description": "Fișierul include numele, adresele de email, prezența și ora confirmării."
-  }
+  },
+  "feedbackTitle": "Cum ți s-a părut {title}?",
+  "feedbackCardTitle": "Părerea ta",
+  "feedbackIntro": "Opțional, durează câteva secunde și ne ajută să facem evenimente mai bune.",
+  "feedbackRating": "Notă",
+  "feedbackStars": "{count, plural, one {# stea} few {# stele} other {# de stele}}",
+  "feedbackComment": "Comentariu (opțional)",
+  "feedbackPlaceholder": "Ce ți-a plăcut? Ce am putea face mai bine?",
+  "feedbackSend": "Trimite",
+  "feedbackUpdate": "Actualizează",
+  "feedbackLater": "Nu acum",
+  "feedbackThanks": "Mulțumim!",
+  "feedbackThanksText": "Părerea ta a fost salvată. O poți schimba oricând de pe pagina evenimentului."
 }

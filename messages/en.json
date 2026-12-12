@@ -121,7 +121,8 @@
     "invalidCredentials": "Incorrect email or password.",
     "sessionExpired": "Please log in again.",
     "invalidEmail": "Enter a valid email address.",
-    "expiredCode": "This code is invalid or has expired. Scan the current code on the screen."
+    "expiredCode": "This code is invalid or has expired. Scan the current code on the screen.",
+    "feedbackClosed": "Feedback for this event is closed."
   },
   "accountAccess": "Log in or sign up",
   "continue": "Continue",
@@ -168,5 +169,17 @@
     "download": "Download CSV",
     "preparing": "Preparing CSV…",
     "description": "The file includes names, email addresses, attendance and check-in times."
-  }
+  },
+  "feedbackTitle": "What did you think of {title}?",
+  "feedbackCardTitle": "Your feedback",
+  "feedbackIntro": "Optional, takes a few seconds and helps us make better events.",
+  "feedbackRating": "Rating",
+  "feedbackStars": "{count, plural, one {# star} other {# stars}}",
+  "feedbackComment": "Comment (optional)",
+  "feedbackPlaceholder": "What did you like? What could we do better?",
+  "feedbackSend": "Send",
+  "feedbackUpdate": "Update",
+  "feedbackLater": "Not now",
+  "feedbackThanks": "Thank you!",
+  "feedbackThanksText": "Your feedback was saved. You can change it any time from the event page."
 }
