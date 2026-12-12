@@ -2,16 +2,8 @@ import { currentStaff } from "../../../../lib/accounts";
 import { errorResponse, json, Problem, readBody } from "../../../../lib/api";
 import { generateCode } from "../../../../lib/attendance";
 import { validId } from "../../../../lib/events";
-import { staffEvents } from "../../../../lib/staff";
 
-export async function GET(request: Request) {
-  try {
-    const user = await currentStaff(request);
-    return json(await staffEvents(user.id));
-  } catch (error) {
-    return errorResponse(error);
-  }
-}
+export { GET } from "../events/route";
 
 export async function POST(request: Request) {
   try {

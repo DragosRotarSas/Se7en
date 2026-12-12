@@ -132,7 +132,7 @@
   "modifyEvents": "Modify Events",
   "scanQr": "Scan QR",
   "generateQr": "Generate QR",
-  "exportEvent": "Export Event",
+  "exportEvent": "Export attendance (CSV)",
   "comingSoon": "Coming soon",
   "selectEvent": "Select an event",
   "noStaffEvents": "There are no events available in your branch.",
@@ -157,5 +157,16 @@
   "cameraBlocked": "Allow camera access to scan",
   "cameraHttps": "Open this page over HTTPS to use the camera",
   "retryCamera": "Try again",
-  "scanDuplicate": "Already checked in"
+  "scanDuplicate": "Already checked in",
+  "loadingEvents": "Loading events…",
+  "csv": {
+    "event": "Event",
+    "attendance": "Attendance",
+    "present": "Present",
+    "absent": "Absent",
+    "checkedAt": "Check-in (Bucharest time)",
+    "download": "Download CSV",
+    "preparing": "Preparing CSV…",
+    "description": "The file includes names, email addresses, attendance and check-in times."
+  }
 }

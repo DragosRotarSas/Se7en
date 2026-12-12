@@ -132,7 +132,7 @@
   "modifyEvents": "Modify Events",
   "scanQr": "Scan QR",
   "generateQr": "Generate QR",
-  "exportEvent": "Export Event",
+  "exportEvent": "Exportă prezența (CSV)",
   "comingSoon": "În curând",
   "selectEvent": "Alege evenimentul",
   "noStaffEvents": "Nu ai evenimente disponibile în filiala ta.",
@@ -157,5 +157,16 @@
   "cameraBlocked": "Permite accesul la cameră pentru scanare",
   "cameraHttps": "Deschide pagina prin HTTPS pentru a folosi camera",
   "retryCamera": "Încearcă din nou",
-  "scanDuplicate": "Prezență deja confirmată"
+  "scanDuplicate": "Prezență deja confirmată",
+  "loadingEvents": "Se încarcă evenimentele…",
+  "csv": {
+    "event": "Eveniment",
+    "attendance": "Prezență",
+    "present": "Prezent",
+    "absent": "Absent",
+    "checkedAt": "Data și ora prezenței (ora Bucureștiului)",
+    "download": "Descarcă CSV",
+    "preparing": "Se pregătește fișierul…",
+    "description": "Fișierul include numele, adresele de email, prezența și ora confirmării."
+  }
 }

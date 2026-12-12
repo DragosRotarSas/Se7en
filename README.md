@@ -17,10 +17,15 @@ registration, personal tickets and the staff API.
 
 ## Event menus
 
-Participants see no event tools. **Staff Menu** offers **Scan QR** and **Generate QR**.
-Branch coordinators and admins see **Coordinator Menu** instead. It includes both QR
-actions plus disabled previews of **Export Event** and **Modify Events**. Each QR
-action checks the user's event permissions for the relevant branch.
+Staff, branch coordinators and admins can scan QR codes, generate codes and
+export attendance for authorized events. Open the staff or coordinator menu,
+choose **Export attendance (CSV)**, select an event and click **Download CSV**.
+Opening the menu on an event page preselects that event.
+
+The CSV uses the interface language, UTF-8 and Bucharest time. It includes
+registered participants and everyone checked in, including walk-ins. Cancelled
+and waitlisted reservations without a check-in are excluded. The file contains
+names and email addresses, so share it only with authorized organizers.
 
 ## Staff scanning
 

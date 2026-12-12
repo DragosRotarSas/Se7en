@@ -111,6 +111,31 @@ test("QR attendance, staff scope and points", async t => {
     mode: "signup", name: "Guest", email: "guest@example.invalid", password: randomBytes(16).toString("hex"),
   }, 201);
   const { sessionToken: member, orbit } = guestTicket;
+
+  // One confirmed attendee, one walk-in and one absent registrant.
+  assert.deepEqual((await api("staff/events", staff)).map(e => e.id), [1]);
+  const roster = "events/1/attendance";
+  await api(roster, null, undefined, 401);
+  await api(roster, participant, undefined, 403);
+  await api("events/2/attendance", staff, undefined, 403);
+  await api("events/2/attendance", coordinator, undefined, 403);
+  async function exportCsv(session, lang) {
+    const response = await fetch(origin + "/api/" + roster + "?lang=" + lang, {
+      headers: { Authorization: "Bearer " + session },
+    });
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("content-type"), /^text\/csv/);
+    assert.match(response.headers.get("content-disposition"), /attachment/);
+    assert.match(response.headers.get("cache-control"), /no-store/);
+    return response.text();
+  }
+  const csv = await exportCsv(staff, "ro");
+  assert.ok(csv.includes('"Prezență"'));
+  assert.equal(csv.trimEnd().split("\r\n").length, 4);
+  assert.match(csv, /"participant@example.invalid","Prezent","\d{4}-/);
+  assert.match(csv, /"walkin@example.invalid","Prezent","\d{4}-/);
+  assert.match(csv, /"guest@example.invalid","Absent",""/);
+  assert.match(await exportCsv(coordinator, "en"), /"guest@example.invalid","Absent",""/);
   assert.equal((await api("events/1/registrations", member)).orbit, orbit);
   await scanTicket(null, orbit, 401);
   await scanTicket(participant, orbit, 403);
@@ -136,6 +161,10 @@ test("QR attendance, staff scope and points", async t => {
   await api("events/1/registrations", cancelled, {}, 200, "DELETE");
   await scanTicket(staff, pass.orbit, 409);
   assert.equal((await api("account", cancelled)).points, 0);
+  await db.query('UPDATE "User" SET name=$1 WHERE email=$2', ['=André, "Test"', "guest@example.invalid"]);
+  const finalCsv = await exportCsv(coordinator, "en");
+  assert.doesNotMatch(finalCsv, /cancelled@example.invalid/);
+  assert.ok(finalCsv.includes(`"'=André, ""Test""","guest@example.invalid","Present"`));
   assert.equal((await db.query('SELECT * FROM "CheckIn"')).rowCount, 3);
   assert.equal((await db.query('SELECT * FROM "PointTransaction"')).rowCount, 3);
 });
