@@ -1,0 +1,60 @@
+import { database } from "../lib/rospin-db";
+import { validId } from "../lib/events";
+
+export type CardEvent = {
+  id: number;
+  title: string;
+  venue: string;
+  branch: string | null;
+  thumbnail: string;
+  startsAt: string;
+  capacity: number;
+  taken: number;
+  open: boolean;
+  points: number | null;
+};
+
+export type EventInfo = CardEvent & {
+  description: string;
+  waiting: number;
+  agenda: string[];
+  organizer: string | null;
+};
+
+const columns = `e.id,e.title,e.branch,e.venue,e.thumbnail,e.capacity,e.starts_at AS "startsAt",
+        e.starts_at > now() AS open, to_jsonb(e)->'points' AS points,
+        (SELECT count(*)::int FROM "Registration" r
+          WHERE r."eventId"=e.id AND r.status='REGISTERED') AS taken`;
+
+type DatabaseRow<T> = Omit<T, "startsAt"> & { startsAt: Date };
+
+export async function listEvents(): Promise<CardEvent[]> {
+  const { rows } = await database().query<DatabaseRow<CardEvent>>(`
+ SELECT ${columns} FROM "Event" e
+ ORDER BY (e.starts_at > now()) DESC,
+          CASE WHEN e.starts_at > now() THEN e.starts_at END ASC,
+          e.starts_at DESC, e.id`);
+  return rows.map((row) => ({ ...row, startsAt: row.startsAt.toISOString() }));
+}
+
+export async function getEvent(id: string): Promise<EventInfo | null> {
+  if (!validId(id)) return null;
+  const {
+    rows: [row],
+  } = await database().query<DatabaseRow<EventInfo>>(
+    `
+ SELECT ${columns},e.description,to_jsonb(e)->>'organizer' AS organizer,
+        to_jsonb(e)->'agenda' AS agenda,
+        (SELECT count(*)::int FROM "Registration" WHERE "eventId"=e.id AND status='WAITLISTED') AS waiting
+ FROM "Event" e WHERE e.id=$1`,
+    [id],
+  );
+  if (!row) return null;
+  return {
+    ...row,
+    startsAt: row.startsAt.toISOString(),
+    agenda: Array.isArray(row.agenda)
+      ? row.agenda.filter((x) => typeof x === "string")
+      : [],
+  };
+}

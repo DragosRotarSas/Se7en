@@ -1,12 +1,7 @@
-import HealthCheck from "./health-check";
+import Home from "./Home";
+import { listEvents } from "./events";
+export const metadata = { title: "Evenimente | ROSPIN" };
 
-export default function Home() {
-  return (
-    <main>
-      <small>Next.js / TypeScript</small>
-      <h1>Hello, world.</h1>
-      <p>Edit <code>app/page.tsx</code> to make this page yours.</p>
-      <HealthCheck />
-    </main>
-  );
+export default async function Page() {
+  return <Home events={await listEvents()} />;
 }
