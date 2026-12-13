@@ -1910,3 +1910,13 @@ textarea:focus-visible {
   gap: 14px;
 }
 .event-section-heading .events-title { margin: 0; }
+
+/* Safari: keep the event photos on their own layer the whole time. Otherwise, when the
+   arrival animation or the fading arrows and dots finish, Safari redraws the photo as part
+   of the page and it can land half a pixel off, which shows as a tiny wiggle. */
+.cover-gallery,
+.cover-slide {
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
