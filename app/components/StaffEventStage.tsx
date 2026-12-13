@@ -7,35 +7,39 @@ import { eventZone } from "../../lib/event-options";
 import type { StaffEvent } from "../../lib/staff";
 import { api, ErrorMessage, useAccount } from "./Session";
 
-export function StaffEventStage({ title, action: Action }: {
+export function StaffEventStage({ title, action: Action, coordinatorOnly = false }: {
   title: string;
   action: ComponentType<{ event: StaffEvent }>;
+  coordinatorOnly?: boolean;
 }) {
   const t = useTranslations();
   const locale = useLocale();
   const user = useAccount();
+  const allowed = coordinatorOnly ? user?.isCoordinator : user?.isStaff;
+  const denied = user !== undefined && !allowed;
+  const path = coordinatorOnly ? "staff/events?for=export" : "staff/events";
   const requested = useSearchParams().get("event");
   const [events, setEvents] = useState<StaffEvent[]>();
   const [selected, setSelected] = useState(requested || "");
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!user?.isStaff) return;
+    if (!allowed) return;
     let active = true;
-    api("staff/events").then(result => {
+    api(path).then(result => {
       if (!active) return;
       if (result.error) setError(result.error);
       else setEvents(result);
     }).catch(() => { if (active) setError("connectionError"); });
     return () => { active = false; };
-  }, [user?.id, user?.isStaff]);
+  }, [user?.id, allowed, path]);
 
   const event = events?.length === 1 && !requested
     ? events[0] : events?.find(item => String(item.id) === selected);
-  const denied = user !== undefined && !user?.isStaff;
+  const accessError = coordinatorOnly ? "coordinatorOnly" : "staffDenied";
   return (
     <section className="attendance-stage">
-      {denied || error ? <ErrorMessage code={denied ? "staffDenied" : error} /> :
+      {denied || error ? <ErrorMessage code={denied ? accessError : error} /> :
         !events ? <p>{t("loadingEvents")}</p> :
         !events.length ? <p>{t("noStaffEvents")}</p> : (
           <>

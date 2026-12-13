@@ -45,5 +45,5 @@ function DownloadAttendance({ event }: { event: StaffEvent }) {
 
 export default function ExportPage() {
   const t = useTranslations();
-  return <StaffEventStage title={t("exportEvent")} action={DownloadAttendance} />;
+  return <StaffEventStage coordinatorOnly title={t("exportEvent")} action={DownloadAttendance} />;
 }

@@ -158,7 +158,7 @@ export async function scanOrbit(staffId: string, data: Data) {
     if (!registration || (data.eventId != null && String(data.eventId) !== String(registration.eventId))) {
       throw new Problem("invalidTicket");
     }
-    const event = await requireStaffEvent(db, staffId, registration.eventId, true);
+    const event = await requireStaffEvent(db, staffId, registration.eventId, { lock: true });
     return validateRegistration(db, event, staffId, token);
   });
 }

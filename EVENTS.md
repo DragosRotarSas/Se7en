@@ -4,15 +4,8 @@ Personal Orbit tickets and the staff scanner share the layout in `app/orbitCode.
 The projected QR is a separate, standard image generated with the existing
 `qrcode` package. Both paths use `recordAttendance` for check-in and points.
 
-Use the existing DATABASE_URL in .env.local. For first-time local setup run
-
-```sh
-node db/local-keys.mjs
-node --env-file=.env.local db/setup.mjs --seed
-npm run dev
-```
-
-The local key script preserves existing keys. Keep both keys out of Git and browser code. Use /event/1 to register. Sign in to retrieve or cancel a reservation from My events. For an existing installation, run `npm run db:setup -- --migrate-only` to apply migrations without resetting demo passwords.
+See [Getting started](README.md#getting-started) for local setup, demo accounts and database updates.
+For camera access on a phone, see [Testing the camera and QR codes](README.md#testing-the-camera-and-qr-codes).
 
 Guests select **Participă** or **Join** to reveal the event form. Editing the email restarts the email step. The account dialog and event form first submit the email to POST /api/account with mode `email`. The response selects `login` or `signup`. Only the final submission creates a session. Guests submit the selected mode and credentials to the registration endpoint. New participants choose a password of at least eight characters. Account creation and registration commit together. There is no email delivery or password recovery in this demo. Returning guests must enter their password. Signed-in participants register with their account details. Sessions expire after seven days. The profile sums PointTransaction records. My events includes active reservations, waitlist entries and checked-in events. Attendance takes precedence over the start time when grouping events.
 
@@ -26,7 +19,7 @@ GET /api/account returns the current profile. GET /api/account?events returns th
 
 Confirmed registrations return an `orbit` value. The animated pattern encodes
 the registration UUID and a 128-bit HMAC tag bound to the event and expiry.
-It expires 12 hours after the scheduled start. Waitlisted participants receive
+It expires 48 hours after the scheduled end. Waitlisted participants receive
 no ticket until promoted. While open, the ticket checks registration status
 every five seconds and animates a confirmation on `CHECKED_IN`.
 
@@ -46,9 +39,7 @@ configured demo staff account. The browser scanner never receives this key.
 
 ## Rotating QR for participant self check-in
 
-Apply `db/attendance.sql` once on an existing installation with the account
-migration. The regular setup script includes it. Each event has a positive
-`points` value, initially 10. Walk-ins have a CheckIn with no registration ID.
+Each event has a positive `points` value, initially 10. Walk-ins have a CheckIn with no registration ID.
 Attendance does not create a reservation or change seat counts. A participant
 with a CheckIn sees that event under Past events even before its scheduled start.
 
@@ -64,4 +55,15 @@ with a CheckIn sees that event under Past events even before its scheduled start
 
 Staff can display a code regardless of the scheduled start time. A live code
 can be shared during its validity window. This flow requires connectivity.
-For CSV export and coordinator event management, see [Event menus](README.md#event-menus).
+
+## Attendance export
+
+Only coordinators and admins can export attendance. The server checks the coordinator
+role for the event’s branch on both requests. A staff role in another branch grants
+access to QR tools there only.
+
+- `GET /api/staff/events?for=export` lists events available for export.
+- `GET /api/events/1/attendance?lang=en` downloads the event’s CSV in English. Use
+  `lang=ro` for Romanian. A signed-in user without the required role receives HTTP 403.
+
+See [Coordinators](README.md#coordinators) for the export contents and event editor.

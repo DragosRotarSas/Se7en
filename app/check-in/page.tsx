@@ -76,7 +76,7 @@ function CheckIn({ code }: { code: string }) {
             {result.points > 0 && (
               <div className="points-highlight-row">
                 <span>{t("attendancePoints")}</span>
-                <strong className="points-highlight-value">+{result.points} {t("pointsShort")}</strong>
+                <strong className="points-highlight-value">+{t("points", { count: result.points })}</strong>
               </div>
             )}
             <Link href={locale === "en" ? "/my-events?lang=en" : "/my-events"} className="btn btn--primary">

@@ -1,8 +1,8 @@
-import { currentStaff } from "../../../../../lib/accounts";
+import { currentCoordinator } from "../../../../../lib/accounts";
 import { errorResponse, Problem } from "../../../../../lib/api";
 import { validId } from "../../../../../lib/events";
 import { transaction } from "../../../../../lib/rospin-db";
-import { requireStaffEvent } from "../../../../../lib/staff";
+import { coordinatorRoles, requireStaffEvent } from "../../../../../lib/staff";
 import en from "../../../../../messages/en.json";
 import ro from "../../../../../messages/ro.json";
 
@@ -18,11 +18,11 @@ function csvRow(values: string[]) {
 
 export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
-    const user = await currentStaff(request);
+    const user = await currentCoordinator(request);
     const { id } = await context.params;
     if (!validId(id)) throw new Problem("invalidRequest");
     const { title, rows } = await transaction(async db => {
-      const event = await requireStaffEvent(db, user.id, Number(id));
+      const event = await requireStaffEvent(db, user.id, Number(id), { roles: coordinatorRoles });
       // UNION includes walk-ins and counts a checked-in registrant only once.
       const { rows } = await db.query<Entry>(`
         WITH roster AS (

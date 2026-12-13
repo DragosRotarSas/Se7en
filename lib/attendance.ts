@@ -76,7 +76,7 @@ export function finishAttendance(claim: unknown, userId: string) {
   return transaction(async db => {
     const source = await lookup(db, claim, "claim");
     if (source.claimedBy && source.claimedBy !== userId) throw new Problem("expiredCode", 410);
-    const event = await requireStaffEvent(db, source.staffId, source.eventId, true);
+    const event = await requireStaffEvent(db, source.staffId, source.eventId, { lock: true });
     await db.query('UPDATE "AttendanceToken" SET "claimedBy"=$1 WHERE digest=$2', [userId, source.digest]);
     const { rows: [registration] } = await db.query<{id: string}>(`
       SELECT id FROM "Registration" WHERE "eventId"=$1 AND "userId"=$2 AND status <> 'CANCELLED'`,

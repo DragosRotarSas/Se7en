@@ -10,11 +10,11 @@ import { useAccount } from "./Session";
 const staffActions = [
   { label: "scanQr", icon: ScanLine, href: "/staff/scan" },
   { label: "generateQr", icon: QrCode, href: "/staff/qr" },
-  { label: "exportEvent", icon: FileDown, href: "/staff/export" },
 ];
 
 const coordinatorActions = [
   ...staffActions,
+  { label: "exportEvent", icon: FileDown, href: "/staff/export" },
   { label: "modifyEvents", icon: CalendarCog, href: "/staff/manage" },
 ];
 

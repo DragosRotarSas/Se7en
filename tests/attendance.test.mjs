@@ -71,10 +71,21 @@ test("QR attendance, staff scope and points", async t => {
   // One confirmed attendee, one walk-in and one absent registrant.
   assert.deepEqual((await api("staff/events", staff)).map(e => e.id), [1]);
   const roster = "events/1/attendance";
+  const exportList = "staff/events?for=export";
   await api(roster, null, undefined, 401);
   await api(roster, participant, undefined, 403);
+  await api(roster, staff, undefined, 403);
+  await api(exportList, staff, undefined, 403);
   await api("events/2/attendance", staff, undefined, 403);
   await api("events/2/attendance", coordinator, undefined, 403);
+
+  // A staff assignment in a second branch enables only the QR tools there.
+  await db.query(`INSERT INTO "UserRole" ("userId",role,branch)
+    SELECT id,'STAFF_EVENIMENT','PITESTI' FROM "User" WHERE name='coordinator'`);
+  assert.deepEqual((await api(exportList, coordinator)).map(e => e.id), [1]);
+  await api("staff/qr", coordinator, { eventId: 2 });
+  await api("events/2/attendance", coordinator, undefined, 403);
+
   async function exportCsv(session, lang) {
     const response = await fetch(origin + "/api/" + roster + "?lang=" + lang, {
       headers: { Authorization: "Bearer " + session },
@@ -85,7 +96,7 @@ test("QR attendance, staff scope and points", async t => {
     assert.match(response.headers.get("cache-control"), /no-store/);
     return response.text();
   }
-  const csv = await exportCsv(staff, "ro");
+  const csv = await exportCsv(coordinator, "ro");
   assert.ok(csv.includes('"Prezență"'));
   assert.equal(csv.trimEnd().split("\r\n").length, 4);
   assert.match(csv, /"participant@example.invalid","Prezent","\d{4}-/);

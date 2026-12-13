@@ -93,7 +93,7 @@ export default function Event({ event: e }: { event: EventInfo }) {
                   {/* Points sit at the right end of the date row. */}
                   {!past && (
                     <span style={{ marginLeft: "auto", flexShrink: 0 }}>
-                      <EventPoints points={e.points} compact />
+                      <EventPoints points={e.points} />
                     </span>
                   )}
                 </div>

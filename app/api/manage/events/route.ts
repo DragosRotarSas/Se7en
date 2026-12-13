@@ -1,5 +1,5 @@
 import { getEvent, listEvents } from "../../../events";
-import { currentUser } from "../../../../lib/accounts";
+import { currentCoordinator } from "../../../../lib/accounts";
 import { errorResponse, json, Problem, readBody } from "../../../../lib/api";
 import { canEditEvent, coordinatorScope, deleteEvent, saveEvent } from "../../../../lib/event-management";
 import { maxUploadBytes } from "../../../../lib/event-options";
@@ -7,8 +7,7 @@ import { validId } from "../../../../lib/events";
 
 async function handle(request: Request) {
   try {
-    const user = await currentUser(request);
-    if (!user.isCoordinator) throw new Problem("coordinatorOnly", 403);
+    const user = await currentCoordinator(request);
     const params = new URL(request.url).searchParams;
     const id = params.get("id");
     if (id !== null && !validId(id)) throw new Problem("invalidRequest");

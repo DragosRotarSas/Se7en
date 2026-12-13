@@ -48,15 +48,12 @@ export function DateTile({ startsAt }: { startsAt: string }) {
     </div>
   );
 }
-export function EventPoints({ points, compact = false }: {
-  points: CardEvent["points"];
-  compact?: boolean;
-}) {
+export function EventPoints({ points }: Pick<CardEvent, "points">) {
   const t = useTranslations();
   if (typeof points !== "number") return null;
   return (
     <span className="pill pill--points" title={t("attendancePoints")}>
-      {points} {t(compact ? "pointsShort" : "points")}
+      {t("points", { count: points })}
     </span>
   );
 }

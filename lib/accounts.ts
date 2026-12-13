@@ -47,6 +47,12 @@ export async function currentStaff(request: Request) {
   return user;
 }
 
+export async function currentCoordinator(request: Request) {
+  const user = await currentUser(request);
+  if (!user.isCoordinator) throw new Problem("coordinatorOnly", 403);
+  return user;
+}
+
 export async function startSession(db: PoolClient, userId: string) {
   const token = randomBytes(32).toString("base64url");
   await db.query('DELETE FROM "Session" WHERE "expiresAt" <= now()');
