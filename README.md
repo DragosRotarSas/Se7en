@@ -116,5 +116,3 @@ Connect both devices to the same Wi-Fi network. Replace `192.168.1.10` below wit
 | qrcode | QR code generation |
 | Sharp | Image processing |
 | Lucide React | Interface icons |
-
-See [EVENTS.md](EVENTS.md) for registration, tickets and check-in API details.
